@@ -2,23 +2,22 @@ import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import {
   ShoppingCart, X, Plus, Minus, Search,
   MessageCircle, Trash2, Truck, ChevronRight,
-  Leaf, Heart, Shield, Zap, PackageSearch,
+  Shield, PackageSearch,
   MapPin, Mail, Phone, Facebook, Instagram,
   FileText, RefreshCw, Lock, Eye, ChevronLeft,
   Calendar, Repeat, Gift,
-  ClipboardList, Menu, Package, RotateCcw,
-  Home, GraduationCap, Sparkles, Sun, CheckCircle2, ChevronDown
+  ClipboardList, Menu, Package, RotateCcw
 } from "lucide-react";
 
 /* ════════════════════════════════════════════════════════
    DESIGN TOKENS
 ════════════════════════════════════════════════════════ */
 const C = {
-  redDark:    "#6B1423",
-  redMid:     "#9E2A2F",
-  redLight:   "#C97B7E",
-  redPale:    "#EAD3D2",
-  redMist:    "#FBF0EF",
+  greenDark:  "#2D4A35",
+  greenMid:   "#4A7A5A",
+  greenLight: "#7AAB84",
+  greenPale:  "#C8DECA",
+  greenMist:  "#EAF2EB",
   cream:      "#F5F0E8",
   warmWhite:  "#FAFAF6",
   gold:       "#C9A84C",
@@ -26,7 +25,7 @@ const C = {
   text:       "#2E2E24",
   textMuted:  "#7A7A6A",
   whatsapp:   "#25D366",
-  border:     "rgba(158,42,47,0.18)",
+  border:     "rgba(74,122,90,0.18)",
 };
 
 /* ════════════════════════════════════════════════════════
@@ -75,11 +74,6 @@ const looksLikeImageUrl = (value) => {
   return /\.(png|jpe?g|webp|gif|avif|svg)(\?.*)?$/i.test(text);
 };
 
-const isFeaturedProduct = (product) => {
-  const value = normalize(product.tag3);
-  return Boolean(value) && !["no", "false", "0", "inactivo", "agotado"].includes(value);
-};
-
 const normalizePrices = (unitPrice, offerPrice) => {
   if (offerPrice == null || offerPrice === unitPrice) {
     return { price: unitPrice, salePrice: null };
@@ -107,7 +101,7 @@ const FALLBACK_IMG =
 
 /**
  * Raíz única donde viven los assets estáticos del sitio: el logo, el banner
- * y ahora también las fotos de producto. Todos se suben al mismo repositorio
+ * y también las fotos de producto. Todos se suben al mismo repositorio
  * de GitHub, en la raíz publicada. Si algún día cambia dónde se alojan
  * (por ejemplo a raw.githubusercontent.com o a un CDN), basta con actualizar
  * este único valor y logo, banner y catálogo quedan apuntando al lugar
@@ -160,8 +154,8 @@ const normalizeImageUrl = (raw) => {
 
 /**
  * Resuelve la imagen de un producto tal como llega desde la columna del
- * Sheet. Ahora el Sheet guarda solo el NOMBRE del archivo (p. ej.
- * "rollos_bolsas_pawise.png"), que debe existir subido al repositorio en
+ * Sheet. El Sheet guarda solo el NOMBRE del archivo (p. ej.
+ * "alimento_adulto_12kg.png"), que debe existir subido al repositorio en
  * la misma raíz que el logo y el banner — se arma la URL con assetUrl().
  * Si una fila antigua todavía trae una URL completa (http/https), se
  * respeta y se le sigue aplicando normalizeImageUrl() por compatibilidad.
@@ -199,7 +193,7 @@ const AMIGO_LOGO = "data:image/png;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1
    TTL: 30 minutos. Al cargar, se sirve la caché inmediatamente
    y se actualiza en background desde Google Sheets.
 ════════════════════════════════════════════════════════ */
-const CACHE_KEY   = "soin_catalog_v1";
+const CACHE_KEY   = "soin_catalog_v2"; // v2: las imágenes ahora se resuelven con productImageUrl()
 const CACHE_TTL   = 30 * 60 * 1000; // 30 min en ms
 
 const readCache = () => {
@@ -236,7 +230,7 @@ const getProductVariants = (p) =>
      presentacion | etiqueta1 | etiqueta2 | etiqueta3 | precioVenta |
      precioOferta | estado | imagen1 | imagen2 | imagen3
 
-   imagen1/2/3: solo el NOMBRE del archivo (ej. "rollos_bolsas_pawise.png").
+   imagen1/2/3: solo el NOMBRE del archivo (ej. "alimento_adulto_12kg.png").
    La imagen debe estar subida al repositorio en la misma raíz que el logo
    y el banner (ver ASSETS_BASE_URL). También se acepta, por compatibilidad
    con filas antiguas, una URL completa (http/https) en esa misma columna.
@@ -587,8 +581,8 @@ const PRODUCTS = [
 ];
 
 const SHEETS_CONFIG = {
-  scriptUrl: "https://script.google.com/macros/s/AKfycbzLmc1aW6_EYcQLW8EcABdU-M3xGe1Iw3EiYkXULLqf2r0RF9W4eCY3QGTf_aXJhcho/exec",
-  deploymentId: "AKfycbzLmc1aW6_EYcQLW8EcABdU-M3xGe1Iw3EiYkXULLqf2r0RF9W4eCY3QGTf_aXJhcho",
+  scriptUrl: "https://script.google.com/macros/s/AKfycbyuAcvPo1G7w27O2XexaepgF55UEzHGobKULy5VHOAkvL7I3NZIPp2triqPx6Wx84k/exec",
+  deploymentId: "AKfycbyuAcvPo1G7w27O2XexaepgF55UEzHGobKULy5VHOAkvL7I3NZIPp2triqPx6Wx84k",
   catalogPage: "Catalogo",
   clientePage: "Cliente",
   detallePage: "DetallePedido",
@@ -598,17 +592,14 @@ const SHEETS_CONFIG = {
 };
 
 const SHIPPING = {
-  "Soy Cliente Guardería": 0,
-  "Área Metropolitana Sur": 12000,
-  "Área Metropolitana Norte": 18000,
-  "Área Metropolitana Oriente": 10000,
-  "Área Metropolitana Occidente": 20000,
+  "Área Metropolitana": 15000,
+  "Periferias Área Metro..": null,
   "Resto del País": null,
 };
 
 const PAYMENT_METHODS = [
   "Transferencia bancaria",
-  "Tarjeta de Credito",
+  "Wompi",
 ];
 
 const createOrderId = () => {
@@ -617,9 +608,8 @@ const createOrderId = () => {
   return `SOIN-${stamp}-${random}`;
 };
 
-/* --- buildOrderPayload y enviarPedidoASheets a nivel de módulo --- */
-const MAKE_WEBHOOK_URL = "https://hook.eu1.make.com/jhrcu5yk1u73tuf3yqcl9ctw5ala8h58";
-
+/* --- buildOrderPayload y enviarPedidoASheets a nivel de módulo ---
+   El pedido se registra en Google Sheets (Apps Script) y de ahí sale el correo. */
 const buildOrderPayload = ({ orderId, customer, cart, shippingZone, shipCost, subtotal, grandTotal, recurringOrder, recurringDate }) => {
   const fecha = new Date().toLocaleString("es-CO", { timeZone: "America/Bogota" });
   return {
@@ -654,52 +644,6 @@ const buildOrderPayload = ({ orderId, customer, cart, shippingZone, shipCost, su
   };
 };
 
-const buildMakeWebhookPayload = (datosPedido) => {
-  const cliente = datosPedido?.cliente || {};
-  const detalle = Array.isArray(datosPedido?.detalle) ? datosPedido.detalle : [];
-  const totalUnidades = detalle.reduce((sum, item) => sum + (Number(item.cantidad) || 0), 0);
-
-  return {
-    fuente: "ElAmigodelPerro_checkout",
-    evento: "pedido_creado",
-    pedidoId: cliente.pedidoId || "",
-    fecha: cliente.fecha || "",
-    cliente: {
-      nombreCompleto: cliente.nombreCompleto || "",
-      celular: cliente.celular || "",
-      direccionEntrega: cliente.direccionEntrega || "",
-      zonaEnvio: cliente.zonaEnvio || "",
-      tipoPago: cliente.tipoPago || "",
-    },
-    resumen: {
-      subtotal: cliente.subtotal ?? 0,
-      envio: cliente.envio ?? 0,
-      total: cliente.total ?? 0,
-      estado: cliente.estado || "Pendiente",
-      programacion: cliente.Programacion || "No",
-      fechaRecurrente: cliente.FechaRecurrente || "",
-      productosDiferentes: detalle.length,
-      totalUnidades,
-    },
-    productos: detalle.map((item) => ({
-      productoId: item.productoId || item.item || "",
-      producto: item.producto || "",
-      presentacion: item.presentacion || "",
-      cantidad: item.cantidad || 0,
-      precioUnitario: item.precioUnitario || 0,
-      subtotalLinea: item.subtotalLinea || 0,
-    })),
-    mensajeWhatsapp:
-      `Nuevo pedido ${cliente.pedidoId || ""}\n` +
-      `Cliente: ${cliente.nombreCompleto || ""}\n` +
-      `Celular: ${cliente.celular || ""}\n` +
-      `Dirección: ${cliente.direccionEntrega || ""}\n` +
-      `Zona: ${cliente.zonaEnvio || ""}\n` +
-      `Pago: ${cliente.tipoPago || ""}\n` +
-      `Total: ${fmt(cliente.total ?? 0)}`,
-  };
-};
-
 const enviarPedidoASheets = async (datosPedido) => {
   try {
     await fetch(SHEETS_CONFIG.scriptUrl, {
@@ -715,266 +659,6 @@ const enviarPedidoASheets = async (datosPedido) => {
   }
 };
 
-const enviarPedidoAMake = async (datosPedido) => {
-  try {
-    await fetch(MAKE_WEBHOOK_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(buildMakeWebhookPayload(datosPedido)),
-    });
-    return true;
-  } catch (error) {
-    console.error("Error al enviar pedido a Make:", error);
-    throw error;
-  }
-};
-
-const TRUST = [
-  { icon: Leaf,   title:"Productos Naturales",  sub:"Alta calidad"  },
-  { icon: Heart,  title:"Cuidado con Amor",      sub:"Cada etapa"    },
-  { icon: Shield, title:"Respaldo Veterinario",  sub:"Certificado"   },
-  { icon: Zap,    title:"Envíos Rápidos",        sub:"24–48h"        },
-];
-
-/**
- * Bloquea el scroll del body mientras `active` es true, de forma segura en iOS Safari.
- * `overflow:hidden` en el body NO evita el scroll de fondo en iOS y además puede
- * dejar "congelados" los gestos táctiles dentro de elementos con scroll propio
- * (p. ej. la galería horizontal del modal de producto). La técnica correcta en
- * iOS es fijar el body con `position:fixed` guardando el scroll actual, y
- * restaurarlo al cerrar.
- */
-function useBodyScrollLock(active) {
-  useEffect(() => {
-    if (!active) return;
-    const scrollY = window.scrollY || window.pageYOffset || 0;
-    const body = document.body;
-    const prev = {
-      position: body.style.position,
-      top: body.style.top,
-      left: body.style.left,
-      right: body.style.right,
-      width: body.style.width,
-      overflow: body.style.overflow,
-    };
-
-    body.style.position = "fixed";
-    body.style.top = `-${scrollY}px`;
-    body.style.left = "0";
-    body.style.right = "0";
-    body.style.width = "100%";
-    body.style.overflow = "hidden";
-
-    return () => {
-      body.style.position = prev.position;
-      body.style.top = prev.top;
-      body.style.left = prev.left;
-      body.style.right = prev.right;
-      body.style.width = prev.width;
-      body.style.overflow = prev.overflow;
-      window.scrollTo(0, scrollY);
-    };
-  }, [active]);
-}
-
-/* ════════════════════════════════════════════════════════
-   SERVICIOS — El Amigo del Perro (Hotel · Guardería ·
-   Adiestramiento · Spa · Transporte)
-════════════════════════════════════════════════════════ */
-const SERVICIOS_INTRO = [
-  "Hotel",
-  "Guardería",
-  "Adiestramiento",
-  "Paquete de Spa",
-  "Transporte puerta a puerta",
-  "Día de sol",
-  "Caminatas ecológicas",
-];
-
-const SERVICIOS = [
-  {
-    id: "hotel",
-    icon: Home,
-    title: "Hotel",
-    desde: "Desde $40.000/día",
-    incluye: [
-      "Habitación individual y/o grupal",
-      "Acompañamiento permanente",
-      "Actividades programadas para el día correspondiente",
-      "Aprendizaje continuo de órdenes de obediencia",
-      "Recreación dirigida",
-    ],
-    precio: [
-      { label: "1 a 7 días",   valor: "$60.000 por día" },
-      { label: "8 a 15 días",  valor: "$50.000 por día" },
-      { label: "16 a 29 días", valor: "$40.000 por día" },
-      { label: "Mensualidad",  valor: "$900.000 ($30.000 por día)" },
-    ],
-  },
-  {
-    id: "guarderia",
-    icon: Sun,
-    title: "Guardería",
-    desde: "Desde $140.000/mes",
-    incluye: [
-      "Aprendizaje continuo de órdenes de obediencia",
-      "Acompañamiento continuo durante su permanencia",
-      "Actividades programadas para el día correspondiente",
-      "Recreación dirigida",
-    ],
-    precio: [
-      { label: "1 día/semana",  valor: "4 días/mes — $140.000" },
-      { label: "2 días/semana", valor: "8 días/mes — $247.000" },
-      { label: "3 días/semana", valor: "12 días/mes — $343.000" },
-      { label: "4 días/semana", valor: "16 días/mes — $422.000" },
-      { label: "5 días/semana", valor: "20 días/mes — $484.000" },
-    ],
-    nota: "Estos valores no incluyen el servicio de transporte.",
-  },
-  {
-    id: "adiestramiento",
-    icon: GraduationCap,
-    title: "Adiestramiento",
-    desde: "Desde $900.000",
-    waLabel: "Agenda la valoración de tu mascota",
-    incluye: [
-      "Clases personalizadas",
-      "Habitación individual y/o grupal",
-      "Acompañamiento permanente las 24 horas",
-      "Actividades programadas para el día correspondiente",
-      "Recreación dirigida",
-      "Si el peludito requiere Modificación de Comportamiento, tendra un Valor adicional según valoración",
-    ],
-    precio: [
-      { label: "Cachorros", valor: "$900.000" },
-      { label: "Básico",    valor: "$1.150.000" },
-      { label: "Avanzado",  valor: "$1.600.000" },
-    ],
-  },
-  {
-    id: "spa",
-    icon: Sparkles,
-    title: "Paquete de Spa",
-    desde: "Desde $100.000",
-    incluye: [
-      "Transporte ida y regreso",
-      "Día de sol",
-      "Recreación",
-      "Clase de obediencia",
-      "Snacks",
-      "Spa: baño, limpieza de oídos, corte de uñas, corte higiénico y limpieza dental si se deja",
-      "Masaje relajante",
-      "Música terapia",
-      "Aroma terapia",
-      "Colonia",
-      "Nota: Si el transporte es por fuera del área metropolitana, este tendrá un valor adicional. Ninguno de los paquetes de spa incluyen cortes en el pelaje, en caso de necesitarlo, este tiene un valor adicional y deben pedir el servicio con anterioridad y enviarnos una foto del perrit@ para enviarles la cotización con el valor del corte. Si el perrit@ necesita baño medicado o con un shampoo especial, este debe ser suministrado por el propietario y darnos las especificaciones o fórmula médica del veterinario.",
-      ],
-    precio: [
-      { label: "Perros pequeños", valor: "$100.000" },
-      { label: "Perros medianos", valor: "$110.000" },
-      { label: "Perros grandes",  valor: "$130.000" },
-      { label: "Perros gigantes", valor: "$160.000" },
-    ],
-},
-  {
-    id: "transporte",
-    icon: Truck,
-    title: "Transporte",
-    desde: "Aplica para todos los Servicios",
-    incluye: [
-    "Disponible para todos los servicios con un valor adicional según la ubicación de la vivienda",
-    ],
-    precio: [],
-    nota: "El transporte tiene un valor adicional que depende del lugar donde esté ubicada la vivienda del perrit@.",
-  },
-];
-
-/* ════════════════════════════════════════════════════════
-   PLANES DE ADIESTRAMIENTO — detalle (fuente: DC-08 Planes de
-   Adiestramiento). Se muestran como 3 etiquetas navegables en
-   scroll horizontal dentro del detalle del servicio.
-════════════════════════════════════════════════════════ */
-const ADIESTRAMIENTO_NOTA =
-  "Si tu peludit@ requiere modificación de comportamiento, este proceso tendrá un valor adicional según la valoración inicial.";
-
-const ADIESTRAMIENTO_PLANES = [
-  {
-    id: "cachorros",
-    tag: "Cachorros",
-    titulo: "Adiestramiento para Cachorros",
-    edad: "Entre 3 y 5 meses",
-    duracion: "15 días en las instalaciones, con el compromiso de 1 visita semanal por parte de los propietarios y 1 visita en casa por parte del entrenador después de terminar el proceso.",
-    actividades: [
-      "Ejercicios de comunicación",
-      "Ejercicios de autocontrol",
-      "Aprendizaje de comunicación: NO, HEY, MUY BIEN, MAL, el nombre y AQUÍ",
-      "Ejercicio del collar y la correa",
-      "Pista de sensibilización (en nuestras instalaciones)",
-      "Juegos de olfato",
-    ],
-    logros: [
-      "Disciplina y autocontrol para la convivencia en familia",
-      "Seguridad en sí mismo",
-      "Manejo adecuado de las emociones",
-      "Conocimiento de todas las partes de su cuerpo",
-      "Socialización",
-      "Manejo claro de la comunicación para transmitirle las normas de convivencia en casa",
-      "Manejo adecuado del collar y la correa",
-    ],
-    precio: "$900.000",
-  },
-  {
-    id: "basico",
-    tag: "Básico",
-    titulo: "Adiestramiento en Obediencia Básica",
-    edad: "Mayor a 5 meses",
-    duracion: "25 días en nuestras instalaciones, con el compromiso de 1 visita semanal por parte de los propietarios y 4 visitas en casa por parte del entrenador después de terminar el proceso.",
-    actividades: [
-      "Código de comunicación: NO, HEY, MUY BIEN, MAL, el nombre y AQUÍ",
-      "Manejo de collar y correa",
-      "Aprendizaje de la conducta \"sentado\"",
-      "Comprensión de la conducta \"sentado\"",
-      "Trabajo con conducta conocida",
-    ],
-    logros: [
-      "Disciplina y autocontrol para la convivencia",
-      "Manejo de collar y correa",
-      "Conducta: Sentado",
-      "Educación para la convivencia",
-    ],
-    precio: "$1.150.000",
-  },
-  {
-    id: "avanzado",
-    tag: "Avanzado",
-    titulo: "Adiestramiento en Obediencia Avanzada",
-    edad: "Mayor a 5 meses",
-    duracion: "35 días en nuestras instalaciones, con el compromiso de 1 visita semanal por parte de los propietarios y 4 visitas en casa por parte del entrenador después de terminar el proceso.",
-    actividades: [
-      "Código de comunicación: NO, HEY, MUY BIEN, MAL, el nombre y AQUÍ",
-      "Manejo de collar y correa",
-      "Manipulaciones con las manos",
-      "Espacios de juego",
-      "Aprendizaje de las conductas indicadas (sentado y tumbado)",
-      "Comprensión de las conductas",
-      "Trabajo con conducta conocida",
-    ],
-    logros: [
-      "Disciplina y autocontrol para la convivencia",
-      "Caminar sin jalar de la correa",
-      "Llamada",
-      "Sentado y tumbado",
-      "Permanencia en sentado y tumbado con y sin la presencia del dueño",
-      "Educación para la convivencia",
-    ],
-    precio: "$1.600.000",
-  },
-];
-
-const WHATSAPP_NUMBER = "573127339693";
-const waLink = (mensaje) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(mensaje)}`;
-
 /* ════════════════════════════════════════════════════════
    HOOKS
 ════════════════════════════════════════════════════════ */
@@ -983,13 +667,13 @@ const waLink = (mensaje) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURICo
 function usePersistedCart() {
   const [cart, setCartRaw] = useState(() => {
     if (typeof window === "undefined") return [];
-    try { return JSON.parse(window.localStorage.getItem("ElAmigodelPerro_cart") || "[]"); }
+    try { return JSON.parse(window.localStorage.getItem("soin_cart") || "[]"); }
     catch { return []; }
   });
   const setCart = useCallback((updater) => {
     setCartRaw((prev) => {
       const next = typeof updater === "function" ? updater(prev) : updater;
-      try { window.localStorage.setItem("ElAmigodelPerro_cart", JSON.stringify(next)); } catch {}
+      try { window.localStorage.setItem("soin_cart", JSON.stringify(next)); } catch {}
       return next;
     });
   }, []);
@@ -1054,7 +738,7 @@ const injectStyles = () => (
       --ls-btn   : 0.07em;
     }
 
-    .ElAmigodelPerro-root {
+    .soin-root {
       font-family:var(--f-body); font-weight:var(--w-reg);
       font-size:var(--t-body); line-height:1.65;
       background:${C.warmWhite}; min-height:100vh; color:${C.text};
@@ -1076,13 +760,13 @@ const injectStyles = () => (
       letter-spacing:var(--ls-nav); text-transform:uppercase;
       cursor:pointer; color:${C.textMuted}; border:none; background:none; padding:0; transition:color .2s;
     }
-    .nav-link:hover,.nav-link.active { color:${C.redDark}; }
+    .nav-link:hover,.nav-link.active { color:${C.greenDark}; }
     .nav-dropdown { position:relative; display:flex; align-items:center; }
     .nav-dropdown > .nav-link { display:flex; align-items:center; gap:3px; }
     .nav-dropdown-menu {
       position:absolute; top:100%; left:50%; transform:translateX(-50%) translateY(4px);
       min-width:200px; background:#fff; border:1.5px solid ${C.border}; border-radius:12px;
-      box-shadow:0 12px 30px rgba(107,20,35,.14); padding:8px;
+      box-shadow:0 12px 30px rgba(45,74,53,.14); padding:8px;
       display:flex; flex-direction:column; gap:2px;
       opacity:0; visibility:hidden; pointer-events:none;
       transition:opacity .18s, visibility .18s, transform .18s;
@@ -1097,19 +781,19 @@ const injectStyles = () => (
       color:${C.text}; background:none; border:none; cursor:pointer; padding:9px 12px;
       border-radius:8px; white-space:nowrap; transition:background .15s, color .15s;
     }
-    .nav-dropdown-menu button:hover { background:${C.redMist}; color:${C.redDark}; }
+    .nav-dropdown-menu button:hover { background:${C.greenMist}; color:${C.greenDark}; }
     @media (max-width:640px) {
       .nav-dropdown { display:none; }
     }
     .cart-trigger {
-      position:relative; background:${C.redDark}; color:#fff;
+      position:relative; background:${C.greenDark}; color:#fff;
       border:none; border-radius:50px; padding:9px 18px;
       display:flex; align-items:center; gap:7px;
       font-family:var(--f-body); font-size:var(--t-btn); font-weight:var(--w-bold);
       letter-spacing:var(--ls-btn); text-transform:uppercase;
       cursor:pointer; transition:background .2s, transform .15s;
     }
-    .cart-trigger:hover { background:${C.redMid}; transform:translateY(-1px); }
+    .cart-trigger:hover { background:${C.greenMid}; transform:translateY(-1px); }
     .cart-trigger.shake { animation:cartShake .45s ease; }
     @keyframes cartShake {
       0%,100%{transform:translateX(0)}
@@ -1130,92 +814,33 @@ const injectStyles = () => (
     }
     @keyframes popIn { from{transform:scale(0)} to{transform:scale(1)} }
 
-    /* ── HERO desktop ── */
-    .hero { position:relative; width:100%; overflow:hidden; }
-    .hero-img { width:100%; display:block; object-fit:cover; max-height:520px; min-height:340px; }
-    .hero-overlay {
-      position:absolute; inset:0;
-      background:linear-gradient(105deg,rgba(107,20,35,.72) 0%,rgba(107,20,35,.28) 52%,transparent 100%);
-      display:flex; align-items:center; padding:0 6%;
+    /* ── BANNER compacto de la tienda ── */
+    .shop-banner { position:relative; width:100%; overflow:hidden; background:#dfeadf; }
+    .shop-banner-img { width:100%; height:180px; display:block; object-fit:cover; object-position:center; }
+    .shop-banner-overlay {
+      position:absolute; inset:0; display:flex; align-items:center; padding:0 6%;
+      background:linear-gradient(105deg,rgba(45,74,53,.72) 0%,rgba(45,74,53,.28) 52%,transparent 100%);
     }
-    .hero-content { max-width:500px; }
-
-    /* ── HERO móvil — texto DEBAJO, izquierda ── */
-    .hero-text-mobile {
-      display:none; background:${C.redDark};
-      padding:28px 5% 32px; text-align:left;
+    .shop-banner-content { max-width:460px; }
+    .shop-banner-title {
+      font-family:var(--f-display); font-size:clamp(18px,2.4vw,28px);
+      font-weight:var(--w-reg); line-height:1.15; color:#fff; margin:0 0 6px;
     }
-
-    .hero-eyebrow {
-      display:inline-flex; align-items:center; gap:7px;
-      background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.28);
-      border-radius:50px; padding:5px 15px; backdrop-filter:blur(6px);
-      font-family:var(--f-body); font-size:var(--t-label); font-weight:var(--w-semi);
-      letter-spacing:var(--ls-label); text-transform:uppercase; color:#fff; margin-bottom:14px;
+    .shop-banner-title em { font-style:italic; color:${C.goldLight}; }
+    .shop-banner-sub {
+      font-family:var(--f-body); font-size:var(--t-small); font-weight:var(--w-light);
+      color:rgba(255,255,255,.8); margin:0; line-height:1.4;
     }
-    .hero-title {
-      font-family:var(--f-display); font-size:var(--t-hero);
-      font-weight:var(--w-reg); line-height:1.1; color:#fff; margin-bottom:12px;
-    }
-    .hero-title em { font-style:italic; color:${C.goldLight}; }
-    .hero-sub {
-      font-family:var(--f-body); font-size:var(--t-meta); font-weight:var(--w-light);
-      color:rgba(255,255,255,.72); margin-bottom:24px; line-height:1.75;
-    }
-    .hero-cta {
-      background:${C.gold}; color:${C.redDark}; border:none; border-radius:50px; padding:13px 28px;
-      font-family:var(--f-body); font-size:var(--t-btn); font-weight:var(--w-bold);
-      letter-spacing:var(--ls-btn); text-transform:uppercase; cursor:pointer;
-      transition:background .2s, transform .15s; display:inline-flex; align-items:center; gap:8px;
-    }
-    .hero-cta:hover { background:${C.goldLight}; transform:translateY(-2px); }
-
-    /* ── TRUST ── */
-    .trust { background:${C.redDark}; display:flex; justify-content:center; flex-wrap:wrap; overflow:hidden; }
-    .trust-item {
-      display:flex; align-items:center; gap:10px; padding:18px 32px; color:#fff;
-      border-right:1px solid rgba(255,255,255,.08); flex:1; min-width:160px; max-width:260px;
-    }
-    .trust-item:last-child { border-right:none; }
-    .trust-icon-wrap { width:38px; height:38px; border-radius:50%; background:rgba(255,255,255,.1); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
-    .trust-title { font-family:var(--f-body); font-size:var(--t-meta); font-weight:var(--w-semi); color:#fff; }
-    .trust-sub   { font-family:var(--f-body); font-size:var(--t-small); font-weight:var(--w-reg); color:${C.redPale}; }
 
     /* ── SECTIONS ── */
     .section { padding:64px 5%; }
-    .section-alt { background:${C.redMist}; }
+    .section-alt { background:${C.greenMist}; }
     .section-header { text-align:center; margin-bottom:48px; }
-    .eyebrow { font-family:var(--f-body); font-size:var(--t-label); font-weight:var(--w-semi); letter-spacing:var(--ls-label); text-transform:uppercase; color:${C.redMid}; display:block; margin-bottom:10px; }
-    .section-title { font-family:var(--f-display); font-size:var(--t-h2); font-weight:var(--w-reg); line-height:1.2; color:${C.redDark}; }
-    .section-title em { font-style:italic; color:${C.redMid}; }
+    .eyebrow { font-family:var(--f-body); font-size:var(--t-label); font-weight:var(--w-semi); letter-spacing:var(--ls-label); text-transform:uppercase; color:${C.greenMid}; display:block; margin-bottom:10px; }
+    .section-title { font-family:var(--f-display); font-size:var(--t-h2); font-weight:var(--w-reg); line-height:1.2; color:${C.greenDark}; }
+    .section-title em { font-style:italic; color:${C.greenMid}; }
     .catalog-msg { margin-top:10px; font-family:var(--f-body); font-size:var(--t-small); color:${C.textMuted}; }
 
-    .featured-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:20px; max-width:1100px; margin:0 auto 40px; }
-    .featured-scroll-wrap { max-width:1100px; margin:0 auto 16px; position:relative; }
-    .featured-scroll {
-      display:flex; gap:16px;
-      overflow-x:auto; scroll-snap-type:x mandatory; padding:4px 2px 14px;
-      scrollbar-width:none; overscroll-behavior-x:contain;
-      -webkit-overflow-scrolling:touch;
-    }
-    .featured-scroll::-webkit-scrollbar { display:none; }
-    .featured-scroll .pcard {
-      min-width:240px; max-width:240px; flex:0 0 240px; scroll-snap-align:start;
-    }
-    /* ── DOTS indicadores de scroll ── */
-    .featured-dots {
-      display:flex; justify-content:center; gap:10px;
-      margin-top:4px; margin-bottom:24px;
-    }
-    .featured-dot-btn {
-      width:10px; height:10px; border-radius:50%; border:none; cursor:pointer;
-      background:${C.redPale}; padding:0;
-      transition:background .25s, transform .25s;
-    }
-    .featured-dot-btn.active {
-      background:${C.redMid}; transform:scale(1.35);
-    }
-    .featured-dot-btn:hover { background:${C.redLight}; }
     .products-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:20px; max-width:1100px; margin:0 auto; }
 
     /* ── SEARCH & FILTERS ── */
@@ -1226,7 +851,7 @@ const injectStyles = () => (
       background:#fff; font-family:var(--f-body); font-size:var(--t-body); font-weight:var(--w-reg);
       outline:none; color:${C.text}; transition:border-color .2s, box-shadow .2s;
     }
-    .search-input:focus { border-color:${C.redMid}; box-shadow:0 0 0 3px rgba(158,42,47,.12); }
+    .search-input:focus { border-color:${C.greenMid}; box-shadow:0 0 0 3px rgba(74,122,90,.12); }
     .search-input::placeholder { color:${C.textMuted}; font-weight:var(--w-light); }
     .filters-grid {
       display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
@@ -1235,48 +860,48 @@ const injectStyles = () => (
     .filter-field { display:flex; flex-direction:column; gap:5px; text-align:left; }
     .filter-label {
       font-family:var(--f-body); font-size:var(--t-label); font-weight:var(--w-semi);
-      letter-spacing:var(--ls-label); text-transform:uppercase; color:${C.redMid};
+      letter-spacing:var(--ls-label); text-transform:uppercase; color:${C.greenMid};
     }
     .filter-select {
       width:100%; padding:11px 12px; border-radius:8px; border:1.5px solid ${C.border};
-      background:#fff; color:${C.redDark}; font-family:var(--f-body);
+      background:#fff; color:${C.greenDark}; font-family:var(--f-body);
       font-size:var(--t-meta); font-weight:var(--w-semi); outline:none; cursor:pointer;
       transition:border-color .2s, box-shadow .2s;
     }
-    .filter-select:focus { border-color:${C.redMid}; box-shadow:0 0 0 3px rgba(158,42,47,.12); }
+    .filter-select:focus { border-color:${C.greenMid}; box-shadow:0 0 0 3px rgba(74,122,90,.12); }
 
     /* ── EMPTY STATE catálogo ── */
     .empty-catalog {
       text-align:center; padding:64px 20px;
       display:flex; flex-direction:column; align-items:center; gap:14px;
     }
-    .empty-catalog h3 { font-family:var(--f-display); font-size:22px; font-weight:var(--w-reg); color:${C.redDark}; }
+    .empty-catalog h3 { font-family:var(--f-display); font-size:22px; font-weight:var(--w-reg); color:${C.greenDark}; }
     .empty-catalog p  { font-family:var(--f-body); font-size:var(--t-meta); color:${C.textMuted}; max-width:320px; line-height:1.7; }
     .empty-catalog button {
       margin-top:4px; padding:10px 24px; border-radius:50px; border:none;
-      background:${C.redDark}; color:#fff;
+      background:${C.greenDark}; color:#fff;
       font-family:var(--f-body); font-size:var(--t-btn); font-weight:var(--w-semi); cursor:pointer; transition:background .2s;
     }
-    .empty-catalog button:hover { background:${C.redMid}; }
+    .empty-catalog button:hover { background:${C.greenMid}; }
 
     /* ── PRODUCT CARD ── */
     .pcard {
       background:#fff; border-radius:18px; overflow:hidden; border:1.5px solid ${C.border};
       transition:transform .3s, box-shadow .3s, border-color .3s; display:flex; flex-direction:column;
     }
-    .pcard:hover { transform:translateY(-5px); box-shadow:0 12px 32px rgba(107,20,35,.11); border-color:${C.redLight}; }
-    .pcard-img-wrap { position:relative; overflow:hidden; background:${C.redMist}; }
+    .pcard:hover { transform:translateY(-5px); box-shadow:0 12px 32px rgba(45,74,53,.11); border-color:${C.greenLight}; }
+    .pcard-img-wrap { position:relative; overflow:hidden; background:${C.greenMist}; }
     .pcard-img-scroll {
       display:flex; overflow-x:auto; scroll-snap-type:x mandatory;
       scrollbar-width:none; overscroll-behavior-x:contain;
     }
     .pcard-img-scroll::-webkit-scrollbar { display:none; }
-    .pcard-img { width:100%; height:190px; object-fit:contain; object-position:center; display:block; flex:0 0 100%; scroll-snap-align:start; transition:transform .5s; background:${C.redMist}; }
+    .pcard-img { width:100%; height:190px; object-fit:contain; object-position:center; display:block; flex:0 0 100%; scroll-snap-align:start; transition:transform .5s; background:${C.greenMist}; }
     .pcard:hover .pcard-img { transform:scale(1.02); }
     .pcard-dots {
       position:absolute; left:50%; bottom:9px; transform:translateX(-50%);
       display:flex; gap:5px; padding:4px 7px; border-radius:50px;
-      background:rgba(107,20,35,.42); backdrop-filter:blur(6px);
+      background:rgba(45,74,53,.42); backdrop-filter:blur(6px);
       pointer-events:none;
     }
     .pcard-dot {
@@ -1285,42 +910,42 @@ const injectStyles = () => (
     }
     .pcard-dot:first-child { background:#fff; }
     .pcard-badge {
-      position:absolute; top:10px; left:10px; background:${C.redDark}; color:#fff;
+      position:absolute; top:10px; left:10px; background:${C.greenDark}; color:#fff;
       font-family:var(--f-body); font-size:9px; font-weight:var(--w-bold); letter-spacing:var(--ls-label);
       text-transform:uppercase; padding:4px 11px; border-radius:50px;
     }
-    .pcard-badge.gold-b { background:${C.gold}; color:${C.redDark}; }
+    .pcard-badge.gold-b { background:${C.gold}; color:${C.greenDark}; }
     .pcard-body { padding:13px 15px 15px; flex:1; display:flex; flex-direction:column; justify-content:space-between; }
-    .pcard-cat  { font-family:var(--f-body); font-size:var(--t-label); font-weight:var(--w-semi); letter-spacing:var(--ls-label); text-transform:uppercase; color:${C.redMid}; margin-bottom:5px; }
-    .pcard-name { font-family:var(--f-display); font-size:var(--t-card); font-weight:var(--w-reg); line-height:1.25; color:${C.redDark}; margin-bottom:10px; }
+    .pcard-cat  { font-family:var(--f-body); font-size:var(--t-label); font-weight:var(--w-semi); letter-spacing:var(--ls-label); text-transform:uppercase; color:${C.greenMid}; margin-bottom:5px; }
+    .pcard-name { font-family:var(--f-display); font-size:var(--t-card); font-weight:var(--w-reg); line-height:1.25; color:${C.greenDark}; margin-bottom:10px; }
     .pcard-detail-btn {
       display:inline-flex; align-items:center; gap:5px; margin-bottom:12px;
       background:none; border:none; padding:0; cursor:pointer;
       font-family:var(--f-body); font-size:10px; font-weight:var(--w-semi);
-      letter-spacing:.06em; text-transform:uppercase; color:${C.redMid};
+      letter-spacing:.06em; text-transform:uppercase; color:${C.greenMid};
       transition:color .2s;
     }
-    .pcard-detail-btn:hover { color:${C.redDark}; }
+    .pcard-detail-btn:hover { color:${C.greenDark}; }
     .pcard-footer { display:flex; align-items:center; justify-content:space-between; gap:8px; }
     .pcard-prices { display:flex; flex-direction:column; }
-    .pcard-price { font-family:var(--f-display); font-size:var(--t-price-lg); font-weight:600; color:${C.redDark}; line-height:1; }
+    .pcard-price { font-family:var(--f-display); font-size:var(--t-price-lg); font-weight:600; color:${C.greenDark}; line-height:1; }
     .pcard-price sub { font-family:var(--f-body); font-size:10px; font-weight:var(--w-reg); vertical-align:baseline; color:${C.textMuted}; }
-    .pcard-price.sale { color:${C.redMid}; }
+    .pcard-price.sale { color:${C.greenMid}; }
     .pcard-price-orig { font-family:var(--f-body); font-size:11px; color:${C.textMuted}; text-decoration:line-through; font-weight:var(--w-reg); }
     .variant-select {
       width:100%; margin:0 0 12px; padding:9px 12px;
       border:1.5px solid ${C.border}; border-radius:8px; background:#fff;
       font-family:var(--f-body); font-size:var(--t-small); font-weight:var(--w-semi);
-      color:${C.redDark}; outline:none; cursor:pointer;
+      color:${C.greenDark}; outline:none; cursor:pointer;
       transition:border-color .2s, box-shadow .2s;
     }
-    .variant-select:focus { border-color:${C.redMid}; box-shadow:0 0 0 3px rgba(158,42,47,.12); }
+    .variant-select:focus { border-color:${C.greenMid}; box-shadow:0 0 0 3px rgba(74,122,90,.12); }
     .variant-note {
       font-family:var(--f-body); font-size:10px; color:${C.textMuted};
       margin-bottom:8px; line-height:1.35;
     }
-    .add-btn { background:${C.redDark}; color:#fff; border:none; width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:background .2s, transform .15s; flex-shrink:0; }
-    .add-btn:hover { background:${C.redMid}; transform:scale(1.1); }
+    .add-btn { background:${C.greenDark}; color:#fff; border:none; width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:background .2s, transform .15s; flex-shrink:0; }
+    .add-btn:hover { background:${C.greenMid}; transform:scale(1.1); }
 
     /* ── PRODUCT DETAIL MODAL ── */
     .pdmodal-overlay {
@@ -1348,17 +973,16 @@ const injectStyles = () => (
     }
 
     .pdmodal-gallery {
-      position:relative; background:${C.redMist}; flex-shrink:0;
+      position:relative; background:${C.greenMist}; flex-shrink:0;
     }
     .pdmodal-imgs {
       display:flex; overflow-x:auto; scroll-snap-type:x mandatory;
       scrollbar-width:none; overscroll-behavior-x:contain;
-      -webkit-overflow-scrolling:touch; touch-action:pan-x;
     }
     .pdmodal-imgs::-webkit-scrollbar { display:none; }
     .pdmodal-img {
       width:100%; min-width:100%; height:260px; object-fit:contain;
-      scroll-snap-align:start; flex:0 0 100%; background:${C.redMist};
+      scroll-snap-align:start; flex:0 0 100%; background:${C.greenMist};
     }
     @media(min-width:600px){ .pdmodal-img { height:300px; } }
     .pdmodal-close {
@@ -1366,14 +990,14 @@ const injectStyles = () => (
       width:34px; height:34px; border-radius:50%;
       background:rgba(255,255,255,.9); border:none; cursor:pointer;
       display:flex; align-items:center; justify-content:center;
-      color:${C.redDark}; box-shadow:0 2px 8px rgba(0,0,0,.14);
+      color:${C.greenDark}; box-shadow:0 2px 8px rgba(0,0,0,.14);
       transition:background .2s;
     }
     .pdmodal-close:hover { background:#fff; }
     .pdmodal-gallery-nav {
       position:absolute; bottom:10px; left:50%; transform:translateX(-50%);
       display:flex; gap:6px; padding:4px 8px; border-radius:50px;
-      background:rgba(107,20,35,.38); backdrop-filter:blur(4px);
+      background:rgba(45,74,53,.38); backdrop-filter:blur(4px);
     }
     .pdmodal-gallery-dot {
       width:7px; height:7px; border-radius:50%; border:none; padding:0; cursor:pointer;
@@ -1384,15 +1008,14 @@ const injectStyles = () => (
     .pdmodal-body {
       flex:1; overflow-y:auto; padding:22px 24px 28px;
       display:flex; flex-direction:column; gap:10px;
-      -webkit-overflow-scrolling:touch;
     }
     .pdmodal-cat {
       font-family:var(--f-body); font-size:var(--t-label); font-weight:var(--w-semi);
-      letter-spacing:var(--ls-label); text-transform:uppercase; color:${C.redMid};
+      letter-spacing:var(--ls-label); text-transform:uppercase; color:${C.greenMid};
     }
     .pdmodal-name {
       font-family:var(--f-display); font-size:clamp(20px,4vw,26px);
-      font-weight:var(--w-reg); color:${C.redDark}; line-height:1.2;
+      font-weight:var(--w-reg); color:${C.greenDark}; line-height:1.2;
     }
     .pdmodal-desc {
       font-family:var(--f-body); font-size:var(--t-meta); color:${C.textMuted};
@@ -1403,9 +1026,9 @@ const injectStyles = () => (
       display:flex; align-items:baseline; gap:10px;
     }
     .pdmodal-price {
-      font-family:var(--f-display); font-size:26px; font-weight:600; color:${C.redDark};
+      font-family:var(--f-display); font-size:26px; font-weight:600; color:${C.greenDark};
     }
-    .pdmodal-price.sale { color:${C.redMid}; }
+    .pdmodal-price.sale { color:${C.greenMid}; }
     .pdmodal-price-orig {
       font-family:var(--f-body); font-size:var(--t-meta); color:${C.textMuted};
       text-decoration:line-through;
@@ -1414,20 +1037,20 @@ const injectStyles = () => (
       width:100%; padding:10px 14px; border-radius:10px;
       border:1.5px solid ${C.border}; background:#fff;
       font-family:var(--f-body); font-size:var(--t-meta); font-weight:var(--w-semi);
-      color:${C.redDark}; outline:none; cursor:pointer;
+      color:${C.greenDark}; outline:none; cursor:pointer;
       transition:border-color .2s, box-shadow .2s;
     }
-    .pdmodal-variant-select:focus { border-color:${C.redMid}; box-shadow:0 0 0 3px rgba(158,42,47,.12); }
+    .pdmodal-variant-select:focus { border-color:${C.greenMid}; box-shadow:0 0 0 3px rgba(74,122,90,.12); }
     .pdmodal-add-btn {
       width:100%; padding:14px; border-radius:50px; border:none;
-      background:${C.redDark}; color:#fff;
+      background:${C.greenDark}; color:#fff;
       font-family:var(--f-body); font-size:var(--t-btn); font-weight:var(--w-bold);
       letter-spacing:var(--ls-btn); text-transform:uppercase;
       cursor:pointer; transition:background .2s, transform .15s;
       display:flex; align-items:center; justify-content:center; gap:9px;
       margin-top:4px;
     }
-    .pdmodal-add-btn:hover { background:${C.redMid}; transform:translateY(-1px); }
+    .pdmodal-add-btn:hover { background:${C.greenMid}; transform:translateY(-1px); }
 
     /* ── DRAWER ── */
     .overlay { position:fixed; inset:0; background:rgba(0,0,0,.42); z-index:1000; backdrop-filter:blur(5px); animation:fadeIn .25s ease; }
@@ -1435,10 +1058,10 @@ const injectStyles = () => (
     .drawer { position:fixed; top:0; right:0; bottom:0; width:min(400px,93%); background:${C.warmWhite}; z-index:1001; display:flex; flex-direction:column; animation:slideIn .35s cubic-bezier(.16,1,.3,1); }
     @keyframes slideIn { from{transform:translateX(100%)} to{transform:translateX(0)} }
 
-    .drawer-head { padding:20px 24px; background:${C.redMist}; border-bottom:1px solid ${C.border}; display:flex; justify-content:space-between; align-items:center; }
-    .drawer-head h3 { font-family:var(--f-display); font-size:var(--t-drawer); font-weight:var(--w-reg); color:${C.redDark}; }
+    .drawer-head { padding:20px 24px; background:${C.greenMist}; border-bottom:1px solid ${C.border}; display:flex; justify-content:space-between; align-items:center; }
+    .drawer-head h3 { font-family:var(--f-display); font-size:var(--t-drawer); font-weight:var(--w-reg); color:${C.greenDark}; }
     .close-btn { width:34px; height:34px; border-radius:50%; background:#fff; border:1.5px solid ${C.border}; display:flex; align-items:center; justify-content:center; cursor:pointer; color:${C.textMuted}; transition:all .2s; }
-    .close-btn:hover { background:${C.redDark}; color:#fff; border-color:${C.redDark}; }
+    .close-btn:hover { background:${C.greenDark}; color:#fff; border-color:${C.greenDark}; }
     .drawer-body { flex:1; overflow-y:auto; padding:20px 24px; }
 
     .empty-state { text-align:center; padding:60px 0; }
@@ -1446,55 +1069,55 @@ const injectStyles = () => (
 
     .cart-item { display:grid; grid-template-columns:68px 1fr; gap:13px; padding:14px 0; border-bottom:1px solid ${C.border}; align-items:start; }
     .ci-img { width:68px; height:68px; border-radius:12px; object-fit:cover; border:1.5px solid ${C.border}; }
-    .ci-name { font-family:var(--f-display); font-size:15px; font-weight:var(--w-reg); color:${C.redDark}; margin-bottom:6px; line-height:1.3; }
+    .ci-name { font-family:var(--f-display); font-size:15px; font-weight:var(--w-reg); color:${C.greenDark}; margin-bottom:6px; line-height:1.3; }
     .ci-controls { display:flex; align-items:center; justify-content:space-between; }
     .qty-row { display:flex; align-items:center; gap:10px; }
-    .qty-btn { width:28px; height:28px; border-radius:50%; border:1.5px solid ${C.border}; background:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; color:${C.redDark}; transition:all .2s; }
-    .qty-btn:hover { background:${C.redDark}; color:#fff; border-color:${C.redDark}; }
-    .qty-val { font-family:var(--f-display); font-size:16px; font-weight:600; min-width:18px; text-align:center; color:${C.redDark}; }
+    .qty-btn { width:28px; height:28px; border-radius:50%; border:1.5px solid ${C.border}; background:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; color:${C.greenDark}; transition:all .2s; }
+    .qty-btn:hover { background:${C.greenDark}; color:#fff; border-color:${C.greenDark}; }
+    .qty-val { font-family:var(--f-display); font-size:16px; font-weight:600; min-width:18px; text-align:center; color:${C.greenDark}; }
     .del-btn { background:none; border:none; cursor:pointer; color:#ccc; transition:color .2s; padding:4px; }
     .del-btn:hover { color:#e74c3c; }
-    .ci-price { font-family:var(--f-display); font-size:var(--t-price-sm); font-weight:600; color:${C.redDark}; }
+    .ci-price { font-family:var(--f-display); font-size:var(--t-price-sm); font-weight:600; color:${C.greenDark}; }
 
     .ship-section { margin-top:26px; padding-top:18px; border-top:1px solid ${C.border}; }
-    .ship-label { display:flex; align-items:center; gap:8px; font-family:var(--f-body); font-size:var(--t-label); font-weight:var(--w-semi); letter-spacing:var(--ls-label); text-transform:uppercase; color:${C.redDark}; margin-bottom:12px; }
+    .ship-label { display:flex; align-items:center; gap:8px; font-family:var(--f-body); font-size:var(--t-label); font-weight:var(--w-semi); letter-spacing:var(--ls-label); text-transform:uppercase; color:${C.greenDark}; margin-bottom:12px; }
     .ship-opt { width:100%; padding:11px 15px; border:1.5px solid ${C.border}; border-radius:12px; margin-bottom:8px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; font-family:var(--f-body); font-size:var(--t-meta); font-weight:var(--w-reg); transition:all .2s; background:#fff; color:${C.text}; text-align:left; }
-    .ship-opt:hover { border-color:${C.redLight}; }
-    .ship-opt.chosen { border-color:${C.redMid}; background:${C.redMist}; font-weight:var(--w-semi); color:${C.redDark}; }
-    .ship-price { font-family:var(--f-display); font-size:var(--t-meta); font-weight:600; color:${C.redMid}; }
+    .ship-opt:hover { border-color:${C.greenLight}; }
+    .ship-opt.chosen { border-color:${C.greenMid}; background:${C.greenMist}; font-weight:var(--w-semi); color:${C.greenDark}; }
+    .ship-price { font-family:var(--f-display); font-size:var(--t-meta); font-weight:600; color:${C.greenMid}; }
     .checkout-form { margin-top:24px; padding-top:18px; border-top:1px solid ${C.border}; }
     .checkout-form-grid { display:flex; flex-direction:column; gap:10px; }
     .checkout-field { display:flex; flex-direction:column; gap:5px; }
     .checkout-label {
       font-family:var(--f-body); font-size:var(--t-label); font-weight:var(--w-semi);
-      letter-spacing:var(--ls-label); text-transform:uppercase; color:${C.redDark};
+      letter-spacing:var(--ls-label); text-transform:uppercase; color:${C.greenDark};
     }
     .checkout-input {
       width:100%; padding:11px 12px; border-radius:8px; border:1.5px solid ${C.border};
       background:#fff; color:${C.text}; font-family:var(--f-body); font-size:var(--t-meta);
       outline:none; transition:border-color .2s, box-shadow .2s;
     }
-    .checkout-input:focus { border-color:${C.redMid}; box-shadow:0 0 0 3px rgba(158,42,47,.12); }
+    .checkout-input:focus { border-color:${C.greenMid}; box-shadow:0 0 0 3px rgba(74,122,90,.12); }
     .checkout-input::placeholder { color:${C.textMuted}; }
 
     /* ── PEDIDO PROGRAMADO ── */
     .recur-section {
       margin-top:20px; border-radius:16px; overflow:hidden;
-      border:2px solid #EAD3D2;
+      border:2px solid #C8DECA;
     }
     .recur-toggle-row {
       display:flex; align-items:center; gap:12px; padding:14px 16px;
-      background:linear-gradient(135deg,#FBF0EF 0%,#fdf4f3 100%);
+      background:linear-gradient(135deg,#EAF2EB 0%,#f4faf5 100%);
       cursor:pointer; user-select:none;
     }
     .recur-icon {
       width:38px; height:38px; border-radius:50%; flex-shrink:0;
-      background:#6B1423; display:flex; align-items:center; justify-content:center;
+      background:#2D4A35; display:flex; align-items:center; justify-content:center;
     }
     .recur-label { flex:1; }
     .recur-label-title {
       font-family:var(--f-body); font-size:13px; font-weight:700;
-      color:#6B1423; line-height:1.2;
+      color:#2D4A35; line-height:1.2;
     }
     .recur-label-sub {
       font-family:var(--f-body); font-size:11px; color:#7A7A6A; margin-top:2px;
@@ -1503,7 +1126,7 @@ const injectStyles = () => (
       width:44px; height:24px; border-radius:50px; border:none; cursor:pointer;
       position:relative; flex-shrink:0; transition:background .25s; background:#ccc;
     }
-    .recur-pill.on { background:#9E2A2F; }
+    .recur-pill.on { background:#4A7A5A; }
     .recur-pill-thumb {
       position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%;
       background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.25); transition:transform .25s;
@@ -1511,20 +1134,20 @@ const injectStyles = () => (
     .recur-pill.on .recur-pill-thumb { transform:translateX(20px); }
     .recur-date-wrap {
       padding:14px 16px 16px; background:#fff;
-      border-top:1px solid rgba(158,42,47,0.15); animation:fadeIn .2s ease;
+      border-top:1px solid rgba(74,122,90,0.15); animation:fadeIn .2s ease;
     }
     .recur-date-lbl {
       font-family:var(--f-body); font-size:10px; font-weight:600; letter-spacing:.1em;
-      text-transform:uppercase; color:#6B1423;
+      text-transform:uppercase; color:#2D4A35;
       display:flex; align-items:center; gap:5px; margin-bottom:7px;
     }
     .recur-date-input {
       width:100%; padding:10px 12px; border-radius:8px;
-      border:1.5px solid rgba(158,42,47,0.25); background:#fff;
+      border:1.5px solid rgba(74,122,90,0.25); background:#fff;
       font-family:var(--f-body); font-size:13px; color:#2E2E24;
       outline:none; transition:border-color .2s, box-shadow .2s;
     }
-    .recur-date-input:focus { border-color:#9E2A2F; box-shadow:0 0 0 3px rgba(158,42,47,.1); }
+    .recur-date-input:focus { border-color:#4A7A5A; box-shadow:0 0 0 3px rgba(74,122,90,.1); }
     .recur-date-hint {
       margin-top:6px; font-family:var(--f-body); font-size:10px;
       color:#7A7A6A; line-height:1.5;
@@ -1584,15 +1207,15 @@ const injectStyles = () => (
     .amigo-banner-foot.active { background:#1d4a20; color:rgba(255,255,255,.85); }
     .checkout-help { margin-top:9px; font-family:var(--f-body); font-size:11px; color:${C.textMuted}; line-height:1.5; }
 
-    .drawer-foot { padding:18px 24px; border-top:1px solid ${C.border}; background:${C.redMist}; }
+    .drawer-foot { padding:18px 24px; border-top:1px solid ${C.border}; background:${C.greenMist}; }
     .totals { display:flex; flex-direction:column; gap:7px; margin-bottom:16px; }
     .total-row { display:flex; justify-content:space-between; font-family:var(--f-body); font-size:var(--t-meta); font-weight:var(--w-reg); color:${C.textMuted}; }
     .total-grand { display:flex; justify-content:space-between; align-items:baseline; padding-top:10px; border-top:1px solid ${C.border}; margin-top:4px; }
-    .total-grand-label { font-family:var(--f-body); font-size:var(--t-label); font-weight:var(--w-semi); letter-spacing:var(--ls-label); text-transform:uppercase; color:${C.redDark}; }
-    .total-grand-value { font-family:var(--f-display); font-size:var(--t-price-lg); font-weight:600; color:${C.redDark}; }
+    .total-grand-label { font-family:var(--f-body); font-size:var(--t-label); font-weight:var(--w-semi); letter-spacing:var(--ls-label); text-transform:uppercase; color:${C.greenDark}; }
+    .total-grand-value { font-family:var(--f-display); font-size:var(--t-price-lg); font-weight:600; color:${C.greenDark}; }
     .checkout-btn { width:100%; padding:14px; border-radius:50px; border:none; font-family:var(--f-body); font-size:var(--t-btn); font-weight:var(--w-bold); letter-spacing:var(--ls-btn); text-transform:uppercase; cursor:pointer; transition:all .2s; margin-top:14px; display:flex; align-items:center; justify-content:center; gap:10px; }
-    .checkout-btn.ready { background:${C.redDark}; color:#fff; }
-    .checkout-btn.ready:hover { background:${C.redMid}; transform:translateY(-1px); }
+    .checkout-btn.ready { background:${C.greenDark}; color:#fff; }
+    .checkout-btn.ready:hover { background:${C.greenMid}; transform:translateY(-1px); }
     .checkout-btn.blocked { background:#ddd; color:#aaa; cursor:not-allowed; }
 
     /* ── ORDER SUCCESS ── */
@@ -1602,14 +1225,14 @@ const injectStyles = () => (
     }
     .order-success-icon {
       width:76px; height:76px; border-radius:50%;
-      background:${C.redMist}; border:2px solid ${C.redPale};
+      background:${C.greenMist}; border:2px solid ${C.greenPale};
       display:flex; align-items:center; justify-content:center;
       margin-bottom:22px;
       animation:popIn .4s cubic-bezier(.34,1.56,.64,1);
     }
     .order-success h3 {
       font-family:var(--f-display); font-size:22px; font-weight:var(--w-reg);
-      color:${C.redDark}; margin-bottom:12px; line-height:1.2;
+      color:${C.greenDark}; margin-bottom:12px; line-height:1.2;
     }
     .order-success p {
       font-family:var(--f-body); font-size:var(--t-meta); color:${C.textMuted};
@@ -1617,23 +1240,23 @@ const injectStyles = () => (
     }
     .order-success-id {
       font-family:var(--f-body); font-size:var(--t-small); font-weight:var(--w-semi);
-      color:${C.redMid}; background:${C.redMist}; border-radius:50px;
+      color:${C.greenMid}; background:${C.greenMist}; border-radius:50px;
       padding:6px 16px; margin-bottom:28px; letter-spacing:.04em;
     }
     .order-catalog-btn {
       width:100%; padding:14px; border-radius:50px; border:none;
-      background:${C.redDark}; color:#fff;
+      background:${C.greenDark}; color:#fff;
       font-family:var(--f-body); font-size:var(--t-btn); font-weight:var(--w-bold);
       letter-spacing:var(--ls-btn); text-transform:uppercase;
       cursor:pointer; transition:background .2s, transform .15s;
       display:flex; align-items:center; justify-content:center; gap:9px;
     }
-    .order-catalog-btn:hover { background:${C.redMid}; transform:translateY(-1px); }
+    .order-catalog-btn:hover { background:${C.greenMid}; transform:translateY(-1px); }
 
 
     /* ── TOASTS ── */
     .toast-wrap { position:fixed; bottom:28px; left:50%; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:8px; z-index:2000; pointer-events:none; }
-    .toast { background:${C.redDark}; color:#fff; padding:10px 22px; border-radius:50px; font-family:var(--f-body); font-size:var(--t-meta); font-weight:var(--w-semi); white-space:nowrap; box-shadow:0 6px 20px rgba(107,20,35,.3); border-left:3px solid ${C.gold}; animation:toastIn .35s cubic-bezier(.16,1,.3,1); }
+    .toast { background:${C.greenDark}; color:#fff; padding:10px 22px; border-radius:50px; font-family:var(--f-body); font-size:var(--t-meta); font-weight:var(--w-semi); white-space:nowrap; box-shadow:0 6px 20px rgba(45,74,53,.3); border-left:3px solid ${C.gold}; animation:toastIn .35s cubic-bezier(.16,1,.3,1); }
     @keyframes toastIn { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
     @keyframes fadeUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
 
@@ -1650,20 +1273,9 @@ const injectStyles = () => (
     .wa-btn { position:fixed; bottom:28px; right:22px; background:${C.whatsapp}; color:#fff; width:56px; height:56px; border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 20px rgba(37,211,102,.4); z-index:999; text-decoration:none; transition:transform .2s, box-shadow .2s; }
     .wa-btn:hover { transform:scale(1.08); box-shadow:0 8px 28px rgba(37,211,102,.5); }
 
-    /* ── Lupa flotante: salta a los filtros del catálogo ── */
-    .filtros-fab {
-      position:fixed; bottom:96px; right:22px; z-index:998;
-      width:48px; height:48px; border-radius:50%; border:none; cursor:pointer;
-      background:${C.redDark}; color:#fff;
-      display:flex; align-items:center; justify-content:center;
-      box-shadow:0 6px 20px rgba(107,20,35,.35);
-      transition:transform .2s, box-shadow .2s;
-    }
-    .filtros-fab:hover { transform:scale(1.08); box-shadow:0 8px 28px rgba(107,20,35,.45); }
-
     /* ── FOOTER ── */
     .footer {
-      background:${C.redDark}; padding:18px 5%;
+      background:${C.greenDark}; padding:18px 5%;
       display:flex; align-items:center; justify-content:center; gap:18px; flex-wrap:wrap;
     }
     .footer-social { display:flex; gap:10px; }
@@ -1678,221 +1290,34 @@ const injectStyles = () => (
       font-family:var(--f-body); font-size:var(--t-small); font-weight:var(--w-reg);
       letter-spacing:.03em; color:rgba(255,255,255,.48); text-align:center;
     }
-    .mobile-menu-divider { height:1px; background:rgba(158,42,47,.16); margin:8px 0; }
+    .mobile-menu-divider { height:1px; background:rgba(74,122,90,.16); margin:8px 0; }
     .mobile-menu-label {
       font-family:var(--f-body); font-size:10px; font-weight:var(--w-bold);
-      letter-spacing:var(--ls-label); text-transform:uppercase; color:${C.redMid};
+      letter-spacing:var(--ls-label); text-transform:uppercase; color:${C.greenMid};
       padding:8px 14px 2px;
     }
 
     /* ── POLÍTICAS (vista inline) ── */
-    /* ── INICIO: servicios en scroll horizontal ── */
-    .home-servicios { padding:48px 5% 8px; max-width:1100px; margin:0 auto; }
-    .home-servicios-scroll {
-      display:flex; gap:14px; overflow-x:auto; scroll-snap-type:x mandatory;
-      scrollbar-width:none; padding:4px 2px 10px; overscroll-behavior-x:contain;
-    }
-    .home-servicios-scroll::-webkit-scrollbar { display:none; }
-    .home-servicio-card {
-      flex:0 0 auto; scroll-snap-align:start; width:168px;
-      background:#fff; border:1.5px solid ${C.border}; border-radius:16px;
-      padding:18px 14px; display:flex; flex-direction:column; align-items:center; text-align:center; gap:6px;
-      transition:transform .3s, box-shadow .3s, border-color .3s;
-    }
-    .home-servicio-card:hover { transform:translateY(-4px); box-shadow:0 10px 26px rgba(107,20,35,.11); border-color:${C.redLight}; }
-    .home-servicio-icon-wrap {
-      width:48px; height:48px; border-radius:50%; background:${C.redDark};
-      display:flex; align-items:center; justify-content:center; margin-bottom:4px;
-    }
-    .home-servicio-title { font-family:var(--f-display); font-size:16px; font-weight:600; color:${C.redDark}; }
-    .home-servicio-desde { font-family:var(--f-body); font-size:11px; color:${C.textMuted}; margin-bottom:4px; }
-    .home-servicio-link {
-      background:none; border:none; cursor:pointer; display:flex; align-items:center; gap:3px;
-      font-family:var(--f-body); font-size:11px; font-weight:var(--w-semi); color:${C.redMid}; padding:2px;
-    }
-    .home-servicio-link:hover { color:${C.redDark}; }
-    .home-servicio-wa-btn {
-      display:flex; align-items:center; justify-content:center; gap:6px; width:100%;
-      margin-top:6px; padding:8px 10px; border-radius:14px; background:${C.whatsapp}; color:#fff;
-      text-decoration:none; font-family:var(--f-body); font-size:11px; font-weight:var(--w-bold);
-      line-height:1.25; text-align:center; transition:background .2s, transform .2s;
-    }
-    .home-servicio-wa-btn:hover { background:#1fb956; transform:translateY(-1px); }
-    @media (max-width:640px) {
-      .home-servicios { padding:36px 5% 4px; }
-      .home-servicio-card { width:150px; padding:16px 12px; }
-    }
-
-    /* ── SERVICIOS ── */
-    .servicios-intro-sub {
-      font-family:var(--f-body); font-size:var(--t-meta); color:${C.textMuted};
-      max-width:520px; margin:10px auto 0; line-height:1.7;
-    }
-    .servicios-checklist {
-      list-style:none; display:flex; flex-wrap:wrap; justify-content:center; gap:10px 22px;
-      max-width:820px; margin:0 auto 44px; padding:18px 24px; background:${C.redMist};
-      border:1.5px solid ${C.redPale}; border-radius:16px;
-    }
-    .servicios-checklist li {
-      display:flex; align-items:center; gap:7px;
-      font-family:var(--f-body); font-size:var(--t-body); font-weight:var(--w-semi); color:${C.redDark};
-    }
-    .servicios-grid {
-      display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
-      gap:24px; max-width:1160px; margin:0 auto;
-    }
-    .servicio-card {
-      background:#fff; border-radius:18px; border:1.5px solid ${C.border}; overflow:hidden;
-      display:flex; flex-direction:column; transition:transform .3s, box-shadow .3s, border-color .3s;
-    }
-    .servicio-card:hover { transform:translateY(-4px); box-shadow:0 12px 32px rgba(107,20,35,.11); border-color:${C.redLight}; }
-    .servicio-card-head {
-      display:flex; align-items:center; gap:12px; padding:18px 20px;
-      background:${C.redDark};
-    }
-    .servicio-icon-wrap {
-      width:42px; height:42px; border-radius:50%; flex-shrink:0;
-      background:rgba(255,255,255,.16); display:flex; align-items:center; justify-content:center;
-    }
-    .servicio-title { font-family:var(--f-display); font-size:20px; font-weight:600; color:#fff; }
-    .servicio-body { padding:18px 20px 6px; display:flex; flex-direction:column; gap:16px; flex:1; }
-    .servicio-col-label {
-      font-family:var(--f-body); font-size:var(--t-label); font-weight:var(--w-semi);
-      letter-spacing:var(--ls-label); text-transform:uppercase; color:${C.redMid}; margin-bottom:8px;
-    }
-    .servicio-list { list-style:none; display:flex; flex-direction:column; gap:6px; }
-    .servicio-list li {
-      font-family:var(--f-body); font-size:var(--t-meta); color:${C.text}; line-height:1.5;
-      padding-left:16px; position:relative;
-    }
-    .servicio-list li::before {
-      content:"•"; position:absolute; left:0; color:${C.redLight}; font-weight:700;
-    }
-    .servicio-precio-list { list-style:none; display:flex; flex-direction:column; gap:8px; }
-    .servicio-precio-list li {
-      display:flex; justify-content:space-between; align-items:baseline; gap:10px;
-      font-family:var(--f-body); font-size:var(--t-small); padding-bottom:7px;
-      border-bottom:1px dashed ${C.redPale};
-    }
-    .servicio-precio-label { color:${C.textMuted}; }
-    .servicio-precio-valor { color:${C.redDark}; font-weight:var(--w-bold); text-align:right; white-space:nowrap; }
-    .servicio-nota {
-      font-family:var(--f-body); font-size:11px; font-style:italic; color:${C.textMuted};
-      line-height:1.5; padding:0 20px; margin-top:6px;
-    }
-    .servicio-reservar-btn {
-      display:flex; align-items:center; justify-content:center; gap:8px;
-      margin:16px 20px 20px; padding:12px; border-radius:50px;
-      background:${C.whatsapp}; color:#fff; text-decoration:none;
-      font-family:var(--f-body); font-size:var(--t-btn); font-weight:var(--w-bold);
-      transition:background .2s, transform .2s;
-    }
-    .servicio-reservar-btn:hover { background:#1fb956; transform:translateY(-1px); }
-
-    .servicio-detalle-btn {
-      display:flex; align-items:center; justify-content:center; gap:6px;
-      margin:14px 20px 0; padding:11px; border-radius:50px;
-      background:#fff; color:${C.redDark}; border:1.5px solid ${C.redPale};
-      cursor:pointer; font-family:var(--f-body); font-size:var(--t-btn); font-weight:var(--w-bold);
-      transition:background .2s, border-color .2s, transform .2s;
-    }
-    .servicio-detalle-btn:hover { background:${C.redMist}; border-color:${C.redLight}; transform:translateY(-1px); }
-
-    /* ── Modal de detalle de Adiestramiento ── */
-    .adiestra-modal { max-width:560px; }
-    .adiestra-modal-head {
-      display:flex; align-items:center; gap:12px; padding:22px 24px 4px;
-    }
-    .adiestra-modal-title { font-family:var(--f-display); font-size:20px; font-weight:600; color:${C.redDark}; }
-    .adiestra-select-wrap {
-      display:flex; flex-direction:column; gap:6px;
-      padding:14px 24px 4px; margin-bottom:4px;
-    }
-    .adiestra-select-field { position:relative; }
-    .adiestra-select {
-      width:100%; appearance:none; -webkit-appearance:none;
-      padding:13px 42px 13px 16px; border-radius:12px; border:1.5px solid ${C.redPale};
-      background:#fff; color:${C.redDark}; cursor:pointer;
-      font-family:var(--f-body); font-size:15px; font-weight:var(--w-bold);
-      transition:border-color .2s, box-shadow .2s;
-    }
-    .adiestra-select:hover { border-color:${C.redLight}; }
-    .adiestra-select:focus { outline:none; border-color:${C.redMid}; box-shadow:0 0 0 3px rgba(158,42,47,.12); }
-    .adiestra-select-chevron {
-      position:absolute; right:14px; top:50%; transform:translateY(-50%);
-      color:${C.redDark}; pointer-events:none;
-    }
-    .adiestra-modal-body { display:flex; flex-direction:column; gap:16px; }
-    .adiestra-plan-title { font-family:var(--f-display); font-size:17px; font-weight:600; color:${C.text}; }
-    .adiestra-meta-row { display:flex; flex-direction:column; gap:12px; }
-    .adiestra-meta p {
-      font-family:var(--f-body); font-size:var(--t-meta); color:${C.text}; line-height:1.55; margin-top:3px;
-    }
-    .adiestra-col { display:flex; flex-direction:column; }
-    .adiestra-precio-box {
-      background:${C.redMist}; border:1.5px solid ${C.redPale}; border-radius:14px;
-      padding:14px 16px; text-align:center;
-    }
-    .adiestra-precio-valor { font-family:var(--f-display); font-size:22px; font-weight:700; color:${C.redDark}; margin-top:2px; }
-    .adiestra-nota { padding:0; background:${C.redMist}; border-radius:10px; padding:10px 12px; }
-    @media (min-width:600px) {
-      .adiestra-meta-row { flex-direction:row; gap:24px; }
-      .adiestra-meta { flex:1; }
-    }
-
-    .servicios-cta {
-      max-width:640px; margin:56px auto 0; text-align:center; padding:36px 24px;
-      background:${C.redDark}; border-radius:20px;
-    }
-    .servicios-cta-title { font-family:var(--f-display); font-size:24px; color:#fff; margin-bottom:8px; }
-    .servicios-cta-sub { font-family:var(--f-body); font-size:var(--t-meta); color:rgba(255,255,255,.78); line-height:1.6; margin-bottom:20px; }
-    .servicios-cta-btn {
-      display:inline-flex; align-items:center; gap:9px; padding:14px 30px; border-radius:50px;
-      background:${C.whatsapp}; color:#fff; text-decoration:none;
-      font-family:var(--f-body); font-size:var(--t-btn); font-weight:var(--w-bold);
-      letter-spacing:var(--ls-btn); text-transform:uppercase; transition:background .2s, transform .2s;
-    }
-    .servicios-cta-btn:hover { background:#1fb956; transform:translateY(-1px); }
-    .servicios-cta-socials {
-      display:flex; flex-wrap:wrap; justify-content:center; gap:18px; margin-top:20px;
-    }
-    .servicios-cta-socials a {
-      display:flex; align-items:center; gap:6px; color:rgba(255,255,255,.85);
-      font-family:var(--f-body); font-size:var(--t-small); text-decoration:none;
-    }
-    .servicios-cta-socials a:hover { color:#fff; }
-    @media (max-width:640px) {
-      .servicios-checklist { justify-content:flex-start; gap:8px 16px; padding:16px 18px; }
-      .servicios-grid { grid-template-columns:1fr; }
-    }
-
     .policy-section { background:${C.warmWhite}; padding:60px 5%; max-width:860px; margin:0 auto; }
-    .policy-section h2 { font-family:var(--f-display); font-size:clamp(22px,2.5vw,32px); color:${C.redDark}; margin-bottom:8px; }
-    .policy-section h3 { font-family:var(--f-display); font-size:18px; color:${C.redMid}; margin:28px 0 8px; }
+    .policy-section h2 { font-family:var(--f-display); font-size:clamp(22px,2.5vw,32px); color:${C.greenDark}; margin-bottom:8px; }
+    .policy-section h3 { font-family:var(--f-display); font-size:18px; color:${C.greenMid}; margin:28px 0 8px; }
     .policy-section p,.policy-section li {
       font-family:var(--f-body); font-size:var(--t-meta); color:${C.textMuted}; line-height:1.8;
     }
     .policy-section ul { padding-left:20px; margin-bottom:12px; }
     .policy-section ul li { margin-bottom:6px; }
-    .policy-back { display:inline-flex; align-items:center; gap:6px; margin-bottom:28px; font-family:var(--f-body); font-size:var(--t-meta); font-weight:var(--w-semi); color:${C.redMid}; border:none; background:none; cursor:pointer; padding:0; transition:color .2s; }
-    .policy-back:hover { color:${C.redDark}; }
+    .policy-back { display:inline-flex; align-items:center; gap:6px; margin-bottom:28px; font-family:var(--f-body); font-size:var(--t-meta); font-weight:var(--w-semi); color:${C.greenMid}; border:none; background:none; cursor:pointer; padding:0; transition:color .2s; }
+    .policy-back:hover { color:${C.greenDark}; }
     .policy-divider { height:1px; background:${C.border}; margin:36px 0; }
 
     /* ── RESPONSIVE ── */
     @media(max-width:640px){
-      .hero               { min-height:0; overflow:hidden; background:#f6e2e0; }
-      .hero-img           { height:auto; max-height:none; min-height:0; object-fit:contain; object-position:center top; display:block; }
-      .hero-overlay       {
-        display:flex; align-items:center; justify-content:flex-start;
-        padding:0 4%;
-        background:linear-gradient(90deg,rgba(107,20,35,.68) 0%,rgba(107,20,35,.42) 34%,rgba(107,20,35,.08) 55%,transparent 76%);
-      }
-      .hero-content       { max-width:48%; padding-top:4px; }
-      .hero-title         { font-size:clamp(18px,5vw,27px); line-height:1.05; margin-bottom:7px; }
-      .hero-sub           { font-size:10px; line-height:1.35; margin-bottom:11px; max-width:175px; }
-      .hero-eyebrow       { font-size:8px; padding:3px 8px; margin-bottom:7px; }
-      .hero-cta           { font-size:9px; padding:8px 10px; gap:4px; max-width:100%; line-height:1.2; }
-      .hero-text-mobile   { display:none; }
+
+      .shop-banner-img { height:104px; }
+      .shop-banner-overlay { padding:0 4%; background:linear-gradient(90deg,rgba(45,74,53,.7) 0%,rgba(45,74,53,.4) 40%,transparent 80%); }
+      .shop-banner-content { max-width:60%; }
+      .shop-banner-title { font-size:clamp(14px,4.4vw,18px); margin-bottom:3px; }
+      .shop-banner-sub { font-size:10px; }
 
       .nav { height:56px; padding:0 4%; gap:8px; }
       .nav-links { gap:8px; margin-left:auto; flex-shrink:0; }
@@ -1906,14 +1331,7 @@ const injectStyles = () => (
       .cart-trigger svg { width:18px; height:18px; }
       .cart-badge { top:-5px; right:-5px; width:18px; height:18px; font-size:9px; }
 
-      .trust              { display:grid; grid-template-columns:1fr 1fr; }
-      .trust-item         { min-width:0; padding:13px 10px; border-right:none; max-width:100%; border-bottom:1px solid rgba(255,255,255,.08); }
-      .trust-item:nth-child(odd)       { border-right:1px solid rgba(255,255,255,.08); }
-      .trust-item:nth-last-child(-n+2) { border-bottom:none; }
 
-      .featured-grid      { grid-template-columns:1fr 1fr; gap:10px; }
-      .featured-scroll    { gap:10px; }
-      .featured-scroll .pcard { min-width:172px; max-width:172px; flex-basis:172px; }
       .products-grid      { grid-template-columns:1fr 1fr; gap:10px; }
       .filters-grid       { grid-template-columns:1fr; gap:9px; margin-bottom:22px; }
       .pcard-img          { height:130px; object-fit:contain; }
@@ -1932,24 +1350,19 @@ const injectStyles = () => (
       .nav-logo { height:34px; max-width:110px; }
       .nav-links { gap:6px; }
       .nav-hamburger, .cart-trigger { width:38px; height:38px; min-width:38px; min-height:38px; }
-      .hero-content       { max-width:46%; }
-      .hero-title         { font-size:clamp(16px,4.9vw,22px); }
-      .hero-sub           { font-size:9px; margin-bottom:9px; max-width:150px; }
-      .hero-eyebrow       { font-size:7px; padding:3px 7px; }
-      .hero-cta           { font-size:8px; padding:7px 8px; }
     }
 
     .tap { cursor:pointer; user-select:none; }
 
     /* ── NAV HAMBURGER — solo móvil ── */
     .nav-hamburger {
-      display:none; width:40px; height:40px; background:#fff; border:1px solid rgba(158,42,47,.16); cursor:pointer;
-      color:#6B1423; padding:0; border-radius:12px;
+      display:none; width:40px; height:40px; background:#fff; border:1px solid rgba(74,122,90,.16); cursor:pointer;
+      color:#2D4A35; padding:0; border-radius:12px;
       align-items:center; justify-content:center;
       transition:background .2s, border-color .2s, transform .15s;
       flex-shrink:0;
     }
-    .nav-hamburger:hover { background:#FBF0EF; border-color:rgba(158,42,47,.3); transform:translateY(-1px); }
+    .nav-hamburger:hover { background:#EAF2EB; border-color:rgba(74,122,90,.3); transform:translateY(-1px); }
 
     /* ── MOBILE MENU ── */
     .mobile-menu-overlay {
@@ -1968,11 +1381,11 @@ const injectStyles = () => (
     @keyframes slideDown { from{transform:translateY(-100%);opacity:0} to{transform:translateY(0);opacity:1} }
     .mobile-menu-close {
       align-self:flex-end; width:34px; height:34px; border-radius:50%;
-      background:#FBF0EF; border:none; display:flex; align-items:center;
-      justify-content:center; cursor:pointer; color:#6B1423; margin-bottom:8px;
+      background:#EAF2EB; border:none; display:flex; align-items:center;
+      justify-content:center; cursor:pointer; color:#2D4A35; margin-bottom:8px;
       transition:background .2s;
     }
-    .mobile-menu-close:hover { background:#EAD3D2; }
+    .mobile-menu-close:hover { background:#C8DECA; }
     .mobile-menu-item {
       width:100%; text-align:left; padding:14px 16px; border:none;
       background:none; border-radius:12px; cursor:pointer;
@@ -1981,7 +1394,7 @@ const injectStyles = () => (
       display:flex; align-items:center; gap:8px; text-decoration:none;
     }
     .mobile-menu-item:hover,.mobile-menu-item.active {
-      background:#FBF0EF; color:#6B1423;
+      background:#EAF2EB; color:#2D4A35;
     }
 
     /* ── MI PEDIDO — estilos de búsqueda ── */
@@ -1990,38 +1403,38 @@ const injectStyles = () => (
     .mipedido-header { text-align:center; margin-bottom:36px; }
     .mipedido-icon-wrap {
       width:64px; height:64px; border-radius:50%;
-      background:#FBF0EF; border:2px solid #EAD3D2;
+      background:#EAF2EB; border:2px solid #C8DECA;
       display:flex; align-items:center; justify-content:center; margin:0 auto 16px;
     }
     .mipedido-title {
       font-family:var(--f-display); font-size:clamp(24px,3vw,34px);
-      font-weight:var(--w-reg); color:#6B1423; margin-bottom:8px;
+      font-weight:var(--w-reg); color:#2D4A35; margin-bottom:8px;
     }
-    .mipedido-title em { font-style:italic; color:#9E2A2F; }
+    .mipedido-title em { font-style:italic; color:#4A7A5A; }
     .mipedido-sub { font-family:var(--f-body); font-size:var(--t-meta); color:#7A7A6A; line-height:1.7; }
     .mipedido-search-form { margin-bottom:28px; }
     .mipedido-field { display:flex; flex-direction:column; gap:7px; }
     .mipedido-field-label {
       font-family:var(--f-body); font-size:var(--t-label); font-weight:var(--w-semi);
-      letter-spacing:var(--ls-label); text-transform:uppercase; color:#6B1423;
+      letter-spacing:var(--ls-label); text-transform:uppercase; color:#2D4A35;
     }
     .mipedido-input-row { display:flex; gap:10px; }
     .mipedido-input {
       flex:1; padding:13px 16px; border-radius:12px;
-      border:1.5px solid rgba(158,42,47,0.18); background:#fff;
+      border:1.5px solid rgba(74,122,90,0.18); background:#fff;
       font-family:var(--f-body); font-size:var(--t-body); color:#2E2E24;
       outline:none; transition:border-color .2s, box-shadow .2s;
     }
-    .mipedido-input:focus { border-color:#9E2A2F; box-shadow:0 0 0 3px rgba(158,42,47,.12); }
+    .mipedido-input:focus { border-color:#4A7A5A; box-shadow:0 0 0 3px rgba(74,122,90,.12); }
     .mipedido-input::placeholder { color:#7A7A6A; }
     .mipedido-search-btn {
       padding:13px 22px; border-radius:12px; border:none;
-      background:#6B1423; color:#fff;
+      background:#2D4A35; color:#fff;
       font-family:var(--f-body); font-size:var(--t-btn); font-weight:var(--w-bold);
       cursor:pointer; display:flex; align-items:center; gap:7px;
       transition:background .2s; white-space:nowrap;
     }
-    .mipedido-search-btn:hover { background:#9E2A2F; }
+    .mipedido-search-btn:hover { background:#4A7A5A; }
     .mipedido-search-btn:disabled { opacity:.7; cursor:wait; }
     .mipedido-error {
       font-family:var(--f-body); font-size:var(--t-small); color:#c0392b;
@@ -2030,16 +1443,16 @@ const injectStyles = () => (
     .mipedido-result { display:flex; flex-direction:column; gap:16px; }
     .mipedido-result-header {
       display:flex; justify-content:space-between; align-items:flex-start;
-      padding:16px; background:#FBF0EF; border-radius:14px; border:1.5px solid #EAD3D2;
+      padding:16px; background:#EAF2EB; border-radius:14px; border:1.5px solid #C8DECA;
     }
     .mipedido-result-meta { display:flex; flex-direction:column; gap:3px; }
     .mipedido-result-id {
       font-family:var(--f-body); font-size:var(--t-small); font-weight:var(--w-bold);
-      color:#6B1423; letter-spacing:.04em;
+      color:#2D4A35; letter-spacing:.04em;
     }
     .mipedido-result-date { font-family:var(--f-body); font-size:var(--t-small); color:#7A7A6A; }
     .mipedido-badge {
-      background:#6B1423; color:#fff; border-radius:50px; padding:4px 12px;
+      background:#2D4A35; color:#fff; border-radius:50px; padding:4px 12px;
       font-family:var(--f-body); font-size:10px; font-weight:var(--w-bold);
       text-transform:uppercase; letter-spacing:.06em; white-space:nowrap;
     }
@@ -2050,31 +1463,31 @@ const injectStyles = () => (
     .mipedido-badge.enviado      { background:#e0f2fe; color:#0c5c8a; }
     .mipedido-badge.entregado    { background:#e7f7ec; color:#23643a; }
     .mipedido-badge.cancelado    { background:#fce8e8; color:#b53b3b; }
-    .mipedido-badge.default      { background:#6B1423; color:#fff; }
+    .mipedido-badge.default      { background:#2D4A35; color:#fff; }
     .mipedido-cliente-info {
-      padding:14px 16px; background:#fff; border:1.5px solid rgba(158,42,47,0.18);
+      padding:14px 16px; background:#fff; border:1.5px solid rgba(74,122,90,0.18);
       border-radius:14px; display:flex; flex-direction:column; gap:5px;
     }
     .mipedido-cliente-info p { font-family:var(--f-body); font-size:var(--t-meta); color:#7A7A6A; line-height:1.5; }
-    .mipedido-cliente-info strong { color:#6B1423; font-weight:var(--w-semi); }
+    .mipedido-cliente-info strong { color:#2D4A35; font-weight:var(--w-semi); }
     .mipedido-items-title {
       font-family:var(--f-body); font-size:var(--t-label); font-weight:var(--w-semi);
-      letter-spacing:var(--ls-label); text-transform:uppercase; color:#9E2A2F;
+      letter-spacing:var(--ls-label); text-transform:uppercase; color:#4A7A5A;
       display:flex; align-items:center; gap:6px; margin-top:4px;
     }
-    .mipedido-items { border:1.5px solid rgba(158,42,47,0.18); border-radius:14px; overflow:hidden; background:#fff; }
+    .mipedido-items { border:1.5px solid rgba(74,122,90,0.18); border-radius:14px; overflow:hidden; background:#fff; }
     .mipedido-item {
       display:flex; justify-content:space-between; align-items:flex-start;
-      padding:13px 16px; border-bottom:1px solid rgba(158,42,47,0.18);
+      padding:13px 16px; border-bottom:1px solid rgba(74,122,90,0.18);
     }
     .mipedido-item:last-child { border-bottom:none; }
     .mipedido-item-info { flex:1; }
-    .mipedido-item-name { font-family:var(--f-display); font-size:15px; color:#6B1423; margin-bottom:2px; }
+    .mipedido-item-name { font-family:var(--f-display); font-size:15px; color:#2D4A35; margin-bottom:2px; }
     .mipedido-item-pres { font-family:var(--f-body); font-size:11px; color:#7A7A6A; margin-bottom:2px; }
-    .mipedido-item-qty { font-family:var(--f-body); font-size:11px; color:#9E2A2F; font-weight:var(--w-semi); }
-    .mipedido-item-price { font-family:var(--f-display); font-size:15px; font-weight:600; color:#6B1423; white-space:nowrap; }
+    .mipedido-item-qty { font-family:var(--f-body); font-size:11px; color:#4A7A5A; font-weight:var(--w-semi); }
+    .mipedido-item-price { font-family:var(--f-display); font-size:15px; font-weight:600; color:#2D4A35; white-space:nowrap; }
     .mipedido-totals {
-      padding:14px 16px; background:#FBF0EF; border:1.5px solid #EAD3D2;
+      padding:14px 16px; background:#EAF2EB; border:1.5px solid #C8DECA;
       border-radius:14px; display:flex; flex-direction:column; gap:7px;
     }
     .mipedido-total-row {
@@ -2083,38 +1496,38 @@ const injectStyles = () => (
     }
     .mipedido-grand {
       display:flex; justify-content:space-between; align-items:baseline;
-      padding-top:10px; border-top:1px solid #EAD3D2; margin-top:4px;
-      font-family:var(--f-display); font-size:22px; font-weight:600; color:#6B1423;
+      padding-top:10px; border-top:1px solid #C8DECA; margin-top:4px;
+      font-family:var(--f-display); font-size:22px; font-weight:600; color:#2D4A35;
     }
     .mipedido-actions { display:flex; flex-direction:column; gap:10px; }
     .mipedido-action-primary {
       width:100%; padding:15px; border-radius:50px; border:none;
-      background:#6B1423; color:#fff;
+      background:#2D4A35; color:#fff;
       font-family:var(--f-body); font-size:var(--t-btn); font-weight:var(--w-bold);
       letter-spacing:var(--ls-btn); text-transform:uppercase;
       cursor:pointer; display:flex; align-items:center; justify-content:center; gap:9px;
       transition:background .2s, transform .15s;
     }
-    .mipedido-action-primary:hover { background:#9E2A2F; transform:translateY(-1px); }
+    .mipedido-action-primary:hover { background:#4A7A5A; transform:translateY(-1px); }
     .mipedido-action-secondary {
       width:100%; padding:12px; border-radius:50px;
-      border:1.5px solid rgba(158,42,47,0.18); background:#fff; color:#7A7A6A;
+      border:1.5px solid rgba(74,122,90,0.18); background:#fff; color:#7A7A6A;
       font-family:var(--f-body); font-size:var(--t-btn); font-weight:var(--w-semi);
       cursor:pointer; display:flex; align-items:center; justify-content:center; gap:7px;
       transition:border-color .2s, color .2s;
     }
-    .mipedido-action-secondary:hover { border-color:#9E2A2F; color:#6B1423; }
+    .mipedido-action-secondary:hover { border-color:#4A7A5A; color:#2D4A35; }
 
     .entregadores-wrap { max-width:920px; }
     .delivery-search-card,
     .delivery-card {
-      background:#fff; border:1.5px solid rgba(158,42,47,0.18); border-radius:20px;
-      box-shadow:0 14px 40px rgba(107,20,35,.08);
+      background:#fff; border:1.5px solid rgba(74,122,90,0.18); border-radius:20px;
+      box-shadow:0 14px 40px rgba(45,74,53,.08);
     }
     .delivery-search-card { padding:22px; margin-bottom:24px; }
     .delivery-results { display:flex; flex-direction:column; gap:16px; }
     .delivery-card { padding:18px; }
-    .delivery-card.expanded { border-color:#C97B7E; }
+    .delivery-card.expanded { border-color:#7AAB84; }
     .delivery-summary {
       width:100%; background:none; border:none; padding:0; text-align:left; cursor:pointer;
       display:flex; justify-content:space-between; gap:16px; align-items:flex-start;
@@ -2122,10 +1535,10 @@ const injectStyles = () => (
     .delivery-summary-main { display:flex; flex-direction:column; gap:10px; }
     .delivery-order-id {
       font-family:var(--f-body); font-size:11px; font-weight:var(--w-bold);
-      letter-spacing:.08em; text-transform:uppercase; color:#9E2A2F;
+      letter-spacing:.08em; text-transform:uppercase; color:#4A7A5A;
     }
     .delivery-customer {
-      font-family:var(--f-display); font-size:26px; color:#6B1423; line-height:1.05;
+      font-family:var(--f-display); font-size:26px; color:#2D4A35; line-height:1.05;
     }
     .delivery-summary-sub {
       display:flex; flex-wrap:wrap; gap:8px 14px; font-family:var(--f-body);
@@ -2133,12 +1546,12 @@ const injectStyles = () => (
     }
     .delivery-chip {
       display:inline-flex; align-items:center; gap:6px; padding:6px 10px;
-      border-radius:999px; background:#FBF0EF; color:#6B1423; font-weight:var(--w-semi);
+      border-radius:999px; background:#EAF2EB; color:#2D4A35; font-weight:var(--w-semi);
     }
     .delivery-chip.link {
       border:none; cursor:pointer; transition:transform .15s ease, background .2s ease;
     }
-    .delivery-chip.link:hover { background:#f2dcda; transform:translateY(-1px); }
+    .delivery-chip.link:hover { background:#dbeadb; transform:translateY(-1px); }
     .delivery-status {
       display:inline-flex; align-items:center; justify-content:center; padding:8px 14px;
       border-radius:999px; font-family:var(--f-body); font-size:11px; font-weight:var(--w-bold);
@@ -2148,71 +1561,71 @@ const injectStyles = () => (
     .delivery-status.entregado { background:#e7f7ec; color:#23643a; }
     .delivery-status.reprogramado { background:#eef2ff; color:#3d4fb3; }
     .delivery-status.cancelado { background:#fce8e8; color:#b53b3b; }
-    .delivery-status.default { background:#FBF0EF; color:#6B1423; }
+    .delivery-status.default { background:#EAF2EB; color:#2D4A35; }
     .delivery-chevron {
-      color:#9E2A2F; transition:transform .2s ease;
+      color:#4A7A5A; transition:transform .2s ease;
     }
     .delivery-chevron.open { transform:rotate(90deg); }
     .delivery-body {
       display:flex; flex-direction:column; gap:16px; margin-top:18px; padding-top:18px;
-      border-top:1px solid rgba(158,42,47,0.18);
+      border-top:1px solid rgba(74,122,90,0.18);
     }
     .delivery-grid {
       display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px;
     }
     .delivery-info-box {
-      background:#FAFAF6; border:1px solid rgba(158,42,47,0.14); border-radius:16px; padding:14px;
+      background:#FAFAF6; border:1px solid rgba(74,122,90,0.14); border-radius:16px; padding:14px;
     }
     .delivery-info-label {
       display:block; margin-bottom:6px; font-family:var(--f-body); font-size:10px;
       font-weight:var(--w-bold); letter-spacing:.08em; text-transform:uppercase; color:#7A7A6A;
     }
     .delivery-info-value {
-      font-family:var(--f-body); font-size:14px; color:#6B1423; line-height:1.55;
+      font-family:var(--f-body); font-size:14px; color:#2D4A35; line-height:1.55;
     }
     .delivery-nav-actions {
       display:flex; flex-wrap:wrap; gap:10px; margin-top:12px;
     }
     .delivery-nav-btn {
       display:inline-flex; align-items:center; gap:8px; padding:10px 14px; border-radius:999px;
-      border:1.5px solid rgba(158,42,47,0.18); background:#fff; color:#6B1423;
+      border:1.5px solid rgba(74,122,90,0.18); background:#fff; color:#2D4A35;
       font-family:var(--f-body); font-size:12px; font-weight:var(--w-bold); cursor:pointer;
       transition:.2s ease;
     }
-    .delivery-nav-btn:hover { border-color:#9E2A2F; background:#FBF0EF; }
+    .delivery-nav-btn:hover { border-color:#4A7A5A; background:#EAF2EB; }
     .delivery-status-actions {
       display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px;
     }
     .delivery-status-btn {
-      padding:12px 10px; border-radius:14px; border:1.5px solid rgba(158,42,47,0.18);
-      background:#fff; color:#9E2A2F; font-family:var(--f-body); font-size:12px;
+      padding:12px 10px; border-radius:14px; border:1.5px solid rgba(74,122,90,0.18);
+      background:#fff; color:#4A7A5A; font-family:var(--f-body); font-size:12px;
       font-weight:var(--w-bold); cursor:pointer; transition:.2s ease;
     }
     .delivery-status-btn:hover,
     .delivery-status-btn.active {
-      border-color:#9E2A2F; background:#FBF0EF; color:#6B1423;
+      border-color:#4A7A5A; background:#EAF2EB; color:#2D4A35;
     }
     .delivery-notes {
       width:100%; min-height:110px; resize:vertical; padding:14px 16px; border-radius:16px;
-      border:1.5px solid rgba(158,42,47,0.18); background:#fff; font-family:var(--f-body);
+      border:1.5px solid rgba(74,122,90,0.18); background:#fff; font-family:var(--f-body);
       font-size:14px; color:#2E2E24; outline:none; transition:border-color .2s, box-shadow .2s;
     }
-    .delivery-notes:focus { border-color:#9E2A2F; box-shadow:0 0 0 3px rgba(158,42,47,.12); }
+    .delivery-notes:focus { border-color:#4A7A5A; box-shadow:0 0 0 3px rgba(74,122,90,.12); }
     .delivery-footer {
       display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;
     }
     .delivery-save-btn {
-      padding:13px 22px; border:none; border-radius:999px; background:#6B1423; color:#fff;
+      padding:13px 22px; border:none; border-radius:999px; background:#2D4A35; color:#fff;
       font-family:var(--f-body); font-size:12px; font-weight:var(--w-bold); letter-spacing:.05em;
       text-transform:uppercase; cursor:pointer; transition:background .2s;
     }
-    .delivery-save-btn:hover { background:#9E2A2F; }
+    .delivery-save-btn:hover { background:#4A7A5A; }
     .delivery-save-btn:disabled { opacity:.7; cursor:wait; }
     .delivery-helper {
       font-family:var(--f-body); font-size:12px; color:#7A7A6A; line-height:1.6;
     }
     .delivery-empty {
-      text-align:center; padding:26px 18px; border-radius:18px; border:1.5px dashed #EAD3D2;
+      text-align:center; padding:26px 18px; border-radius:18px; border:1.5px dashed #C8DECA;
       background:#FAFAF6; color:#7A7A6A; font-family:var(--f-body);
     }
 
@@ -2244,8 +1657,7 @@ export default function App() {
   const [cart, setCart]             = usePersistedCart();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [showAdiestramientoModal, setShowAdiestramientoModal] = useState(false);
-  const [view, setView]             = useState("inicio");
+  const [view, setView]             = useState("catalogo");
   const [policyView, setPolicyView] = useState(null); // "envios" | "devoluciones" | "datos"
   const [filterPet, setFilterPet]   = useState("");
   const [filterCat, setFilterCat]   = useState("");
@@ -2321,12 +1733,6 @@ export default function App() {
     ),
     pets: uniqueSorted(catalogProducts.map((p) => p.tag2)),
   }), [catalogProducts, filterCat]);
-
-  const featuredProducts = useMemo(() =>
-    catalogProducts
-      .filter((p) => p.status === "activo" && isFeaturedProduct(p))
-      .slice(0, 10),
-  [catalogProducts]);
 
   useEffect(() => {
     if (filterSubcat && !filterOptions.subcategories.includes(filterSubcat)) {
@@ -2412,10 +1818,7 @@ const handleCheckout = useCallback(async () => {
 
     // 3. Intento de registro y cambio de vista
     try {
-      await Promise.all([
-        enviarPedidoASheets(orderPayload),
-        enviarPedidoAMake(orderPayload),
-      ]);
+      await enviarPedidoASheets(orderPayload);
       setCart([]);
       setShipping("");
       setCustomer({ fullName: "", phone: "", address: "", paymentMethod: "" });
@@ -2430,10 +1833,11 @@ const handleCheckout = useCallback(async () => {
     }
   }, [cart, customer, orderSaving, shippingZone, subtotal, shipCost, grandTotal, toast, recurringOrder, recurringDate]);
 
-  useBodyScrollLock(drawerOpen);
-
   useEffect(() => {
     if (!drawerOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
 
     const onKeyDown = (event) => {
       if (event.key === "Escape") setDrawerOpen(false);
@@ -2442,6 +1846,7 @@ const handleCheckout = useCallback(async () => {
     window.addEventListener("keydown", onKeyDown);
 
     return () => {
+      document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [drawerOpen]);
@@ -2694,16 +2099,14 @@ const handleCheckout = useCallback(async () => {
   const resetFilters = () => { setSearch(""); setFilterPet(""); setFilterCat(""); setFilterSubcat(""); };
   
   return (
-    <div className="ElAmigodelPerro-root">
+    <div className="soin-root">
       {injectStyles()}
 
       {/* NAV */}
       <nav className="nav">
-        <img className="nav-logo tap" src={assetUrl("AMIGO_LOGO.png")} alt="ElAmigodelPerro — volver al inicio" onClick={() => goTo("inicio")} />
+        <img className="nav-logo tap" src={assetUrl("Logo.png")} alt="SOIN — ir a la tienda" onClick={() => goTo("catalogo")} />
         <div className="nav-links">
-          <button className={`nav-link tap ${view==="inicio"?"active":""}`} onClick={() => goTo("inicio")}>Inicio</button>
           <button className={`nav-link tap ${view==="catalogo"?"active":""}`} onClick={() => goTo("catalogo")}>Tienda</button>
-          <button className={`nav-link tap ${view==="servicios"?"active":""}`} onClick={() => goTo("servicios")}>Servicios</button>
           <button className={`nav-link tap ${view==="mipedido"?"active":""}`} onClick={() => goTo("mipedido")}>Mi Pedido</button>
           <button className={`nav-link tap ${view==="entregadores"?"active":""}`} onClick={() => goTo("entregadores")}>Entregadores</button>
           {/* Políticas — dropdown, solo escritorio */}
@@ -2744,9 +2147,7 @@ const handleCheckout = useCallback(async () => {
         <div className="mobile-menu-overlay" onClick={() => setMobileMenuOpen(false)}>
           <nav className="mobile-menu tap" onClick={(e) => e.stopPropagation()} role="navigation">
             <button className="mobile-menu-close tap" onClick={() => setMobileMenuOpen(false)} aria-label="Cerrar menú"><X size={20} /></button>
-            <button className={`mobile-menu-item tap ${view==="inicio"?"active":""}`} onClick={() => goTo("inicio")}>Inicio</button>
             <button className={`mobile-menu-item tap ${view==="catalogo"?"active":""}`} onClick={() => goTo("catalogo")}>Tienda</button>
-            <button className={`mobile-menu-item tap ${view==="servicios"?"active":""}`} onClick={() => goTo("servicios")}>Servicios</button>
             <button className={`mobile-menu-item tap ${view==="mipedido"?"active":""}`} onClick={() => goTo("mipedido")}>Mi Pedido</button>
             <button className={`mobile-menu-item tap ${view==="entregadores"?"active":""}`} onClick={() => goTo("entregadores")}>Entregadores</button>
             <div className="mobile-menu-divider" />
@@ -2762,9 +2163,9 @@ const handleCheckout = useCallback(async () => {
             </button>
             <div className="mobile-menu-divider" />
             <p className="mobile-menu-label">Contacto</p>
-            <a className="mobile-menu-item tap" href="tel:+573127339693"><Phone size={15} /> 301 653 83 81</a>
-            <a className="mobile-menu-item tap" href="mailto:elamigodelperro01@gmail.com"><Mail size={15} /> elamigodelperro01@gmail.com</a>
-            <a className="mobile-menu-item tap" href="https://wa.me/573127339693" target="_blank" rel="noreferrer"><MessageCircle size={15} /> WhatsApp</a>
+            <a className="mobile-menu-item tap" href="tel:+573125071461"><Phone size={15} /> 312 507 1461</a>
+            <a className="mobile-menu-item tap" href="mailto:soinpets@gmail.com"><Mail size={15} /> soinpets@gmail.com</a>
+            <a className="mobile-menu-item tap" href="https://wa.me/573125071461" target="_blank" rel="noreferrer"><MessageCircle size={15} /> WhatsApp</a>
           </nav>
         </div>
       )}
@@ -2773,124 +2174,22 @@ const handleCheckout = useCallback(async () => {
           así la política queda como único contenido y aparece arriba */}
       {!policyView && (
         <>
-      {/* ══ INICIO ══ */}
-      {view === "inicio" && (
-        <>
-          {/* Hero desktop */}
-          <div className="hero">
-            <img className="hero-img" src={assetUrl("ap-banner.png")}
-              alt="ElAmigodelPerro — Todo lo que tu mascota necesita en un solo lugar" />
-            <div className="hero-overlay" aria-hidden="true">
-              <div className="hero-content">
-                <h1 className="hero-title">
-                  Todo lo que tu<br />mascota <em>necesita,</em><br />en un solo lugar.
-                </h1>
-                <p className="hero-sub">Alimentos · Accesorios · Higiene · Y mucho amor</p>
-                <button className="hero-cta tap" onClick={() => goTo("catalogo")}
-                  aria-label="Ir al catálogo de productos">
-                  ¡Compra Ahora! <ChevronRight size={15} aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Hero móvil — texto debajo, alineado izquierda */}
-          <div className="hero-text-mobile">
-            <h1 className="hero-title">
-              Todo lo que tu mascota <em>necesita,</em> en un solo lugar.
-            </h1>
-            <p className="hero-sub" style={{marginBottom:22}}>
-              Alimentos · Accesorios · Higiene · Y mucho amor
-            </p>
-            <button className="hero-cta tap" onClick={() => goTo("catalogo")}
-              aria-label="Ir al catálogo de productos">
-              ¡Compra Ahora! <ChevronRight size={15} aria-hidden="true" />
-            </button>
-          </div>
-
-          {/* Servicios disponibles — scroll horizontal */}
-          <section className="home-servicios" aria-labelledby="home-serv-h">
-            <div className="section-header" style={{marginBottom:20}}>
-              <span className="eyebrow">Más que productos</span>
-              <h2 className="section-title" id="home-serv-h">Nuestros <em>Servicios</em></h2>
-            </div>
-            <div className="home-servicios-scroll" role="list" aria-label="Servicios disponibles">
-              {SERVICIOS.map(({ id, icon: Icon, title, desde, waLabel }) => (
-                <div key={id} className="home-servicio-card" role="listitem">
-                  <div className="home-servicio-icon-wrap" aria-hidden="true"><Icon size={22} color="#fff" /></div>
-                  <h3 className="home-servicio-title">{title}</h3>
-                  <p className="home-servicio-desde">{desde}</p>
-                  <button className="home-servicio-link tap" onClick={() => goTo("servicios")}>
-                    Ver detalles <ChevronRight size={13} aria-hidden="true" />
-                  </button>
-                  <a
-                    className="home-servicio-wa-btn tap"
-                    href={waLink(`Hola, quiero mas información sobre el servicio de ${title} para mi mascota 🐾`)}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={waLabel ? waLabel : `Reservar ${title} por WhatsApp`}
-                  >
-                    <MessageCircle size={14} aria-hidden="true" />
-                    {waLabel ? waLabel : "Reservar"}
-                  </a>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {/* Trust strip */}
-          <div className="trust" role="list">
-            {TRUST.map(({ icon: Icon, title, sub }) => (
-              <div key={title} className="trust-item" role="listitem">
-                <div className="trust-icon-wrap" aria-hidden="true">
-                  <Icon size={18} color={C.redPale} />
-                </div>
-                <div>
-                  <div className="trust-title">{title}</div>
-                  <div className="trust-sub">{sub}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Destacados */}
-          {featuredProducts.length > 0 && (
-            <section className="section" aria-labelledby="dest-h">
-              <div className="section-header">
-                <span className="eyebrow">Selección especial</span>
-                <h2 className="section-title" id="dest-h">Productos <em>Destacados</em></h2>
-              </div>
-              <FeaturedScroll products={featuredProducts} onAdd={addToCart} />
-              <div style={{textAlign:"center",marginTop:8}}>
-                <button className="hero-cta tap"
-                  style={{background:C.gold,color:C.redDark}}
-                  onClick={() => goTo("catalogo")}
-                  aria-label="Ver catálogo completo">
-                  Ver todo el catálogo <ChevronRight size={15} aria-hidden="true" />
-                </button>
-              </div>
-            </section>
-          )}
-        </>
-      )}
-
       {/* ══ CATÁLOGO ══ */}
       {view === "catalogo" && (
+        <>
+        <div className="shop-banner">
+          <img className="shop-banner-img" src={assetUrl("soin-banner.png")}
+            alt="SOIN — Todo lo que tu mascota necesita en un solo lugar" />
+          <div className="shop-banner-overlay" aria-hidden="true">
+            <div className="shop-banner-content">
+              <p className="shop-banner-title">Todo lo que tu mascota <em>necesita,</em> en un solo lugar.</p>
+              <p className="shop-banner-sub">Alimentos · Accesorios · Higiene · Y mucho amor</p>
+            </div>
+          </div>
+        </div>
         <section className="section section-alt" style={{paddingTop:40}} aria-labelledby="cat-h">
-          <button
-            className="filtros-fab tap"
-            onClick={() => {
-              const el = document.getElementById("catalogo-filtros");
-              if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-            }}
-            aria-label="Ir a los filtros de producto"
-            title="Ir a los filtros"
-          >
-            <Search size={20} aria-hidden="true" />
-          </button>
-
           <div className="section-header">
-            <span className="eyebrow">Catálogo</span>
+            <span className="eyebrow">Catálogo SOIN</span>
             <h2 className="section-title" id="cat-h">Todos los <em>Productos</em></h2>
             {sheetsEnabled && catalogLoading && !catalogFromCache && <p className="catalog-msg">Cargando catálogo...</p>}
             {sheetsEnabled && catalogLoading && catalogFromCache  && <p className="catalog-msg">Actualizando catálogo en segundo plano…</p>}
@@ -2907,7 +2206,7 @@ const handleCheckout = useCallback(async () => {
             />
           </div>
 
-          <div className="filters-grid" id="catalogo-filtros" aria-label="Filtros del catálogo">
+          <div className="filters-grid" aria-label="Filtros del catálogo">
             <label className="filter-field">
               <span className="filter-label">Categoría</span>
               <select
@@ -2953,7 +2252,7 @@ const handleCheckout = useCallback(async () => {
 
           {filtered.length === 0 ? (
             <div className="empty-catalog" role="status" aria-live="polite">
-              <PackageSearch size={56} color={C.redPale} aria-hidden="true" />
+              <PackageSearch size={56} color={C.greenPale} aria-hidden="true" />
               <h3>¡Ups! No encontramos productos</h3>
               <p>Intenta con otra palabra o explora otras categorías. ¡Tenemos muchas opciones para tu mascota!</p>
               <button onClick={resetFilters}>Ver todos los productos</button>
@@ -2967,123 +2266,15 @@ const handleCheckout = useCallback(async () => {
             </div>
           )}
         </section>
+        </>
       )}
-
 
       {/* ══ MI PEDIDO ══ */}
-      {/* ══ SERVICIOS ══ */}
-      {view === "servicios" && (
-        <section className="section servicios-section" aria-labelledby="serv-h">
-          <div className="section-header">
-            <span className="eyebrow">El Amigo del Perro</span>
-            <h2 className="section-title" id="serv-h">Todo en un <em>solo lugar</em></h2>
-            <p className="servicios-intro-sub">
-              Hotel, guardería, adiestramiento, spa y transporte para que tu peludo esté feliz y cuidado.
-            </p>
-          </div>
-
-          {/* Resumen "Todo en un solo lugar" */}
-          <ul className="servicios-checklist" role="list">
-            {SERVICIOS_INTRO.map((item) => (
-              <li key={item}>
-                <CheckCircle2 size={16} color={C.redMid} aria-hidden="true" />
-                {item}
-              </li>
-            ))}
-          </ul>
-
-          {/* Tarjetas de servicios */}
-          <div className="servicios-grid">
-            {SERVICIOS.map(({ id, icon: Icon, title, incluye, precio, nota, waLabel }) => (
-              <article key={id} className="servicio-card">
-                <div className="servicio-card-head">
-                  <div className="servicio-icon-wrap" aria-hidden="true"><Icon size={22} color="#fff" /></div>
-                  <h3 className="servicio-title">{title}</h3>
-                </div>
-
-                <div className="servicio-body">
-                  <div className="servicio-col">
-                    <p className="servicio-col-label">Incluye</p>
-                    <ul className="servicio-list">
-                      {incluye.map((linea, i) => <li key={i}>{linea}</li>)}
-                    </ul>
-                  </div>
-
-                  {precio.length > 0 && (
-                    <div className="servicio-col">
-                      <p className="servicio-col-label">Precio</p>
-                      <ul className="servicio-precio-list">
-                        {precio.map((p, i) => (
-                          <li key={i}>
-                            <span className="servicio-precio-label">{p.label}</span>
-                            <span className="servicio-precio-valor">{p.valor}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </div>
-
-                {nota && <p className="servicio-nota">{nota}</p>}
-
-                {id === "adiestramiento" && (
-                  <button
-                    className="servicio-detalle-btn tap"
-                    onClick={() => setShowAdiestramientoModal(true)}
-                  >
-                    Ver detallado <ChevronRight size={14} aria-hidden="true" />
-                  </button>
-                )}
-
-                <a
-                  className="servicio-reservar-btn tap"
-                  href={waLink(`Hola, quiero mas información sobre el servicio de ${title} para mi mascota 🐾`)}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={waLabel ? waLabel : `Reservar ${title} por WhatsApp`}
-                >
-                  <MessageCircle size={15} aria-hidden="true" />
-                  {waLabel ? waLabel : `Reservar ${title} por WhatsApp`}
-                </a>
-              </article>
-            ))}
-          </div>
-
-          {/* CTA final de contacto */}
-          <div className="servicios-cta">
-            <h3 className="servicios-cta-title">¿Listo para reservar?</h3>
-            <p className="servicios-cta-sub">Escríbenos por WhatsApp y te ayudamos a elegir el servicio ideal para tu peludo.</p>
-            <a
-              className="servicios-cta-btn tap"
-              href={waLink("Hola, quiero más información sobre los servicios de El Amigo del Perro 🐾")}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <MessageCircle size={17} aria-hidden="true" />
-              Contáctanos por WhatsApp
-            </a>
-            <div className="servicios-cta-socials">
-              <a href="https://www.instagram.com/el_amigo_del_perro/" target="_blank" rel="noreferrer" aria-label="Instagram">
-                <Instagram size={16} /> el_amigo_del_perro
-              </a>
-              <a href="https://www.facebook.com/el.amigo.del.perro" target="_blank" rel="noreferrer" aria-label="Facebook">
-                <Facebook size={16} /> el.amigo.del.perro
-              </a>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Modal de detalle del plan de Adiestramiento */}
-      {showAdiestramientoModal && (
-        <AdiestramientoDetailModal onClose={() => setShowAdiestramientoModal(false)} />
-      )}
-
       {view === "mipedido" && (
         <section className="section mipedido-section" aria-labelledby="mp-h">
           <div className="mipedido-wrap">
             <div className="mipedido-header">
-              <div className="mipedido-icon-wrap"><ClipboardList size={28} color={C.redMid} aria-hidden="true" /></div>
+              <div className="mipedido-icon-wrap"><ClipboardList size={28} color={C.greenMid} aria-hidden="true" /></div>
               <h2 className="mipedido-title" id="mp-h">Mi último <em>pedido</em></h2>
               <p className="mipedido-sub">Ingresa tu número de celular y cargamos tu último pedido registrado.</p>
             </div>
@@ -3175,7 +2366,7 @@ const handleCheckout = useCallback(async () => {
         <section className="section mipedido-section" aria-labelledby="ent-h">
           <div className="mipedido-wrap entregadores-wrap">
             <div className="mipedido-header">
-              <div className="mipedido-icon-wrap"><Truck size={28} color={C.redMid} aria-hidden="true" /></div>
+              <div className="mipedido-icon-wrap"><Truck size={28} color={C.greenMid} aria-hidden="true" /></div>
               <h2 className="mipedido-title" id="ent-h">Panel de <em>entregadores</em></h2>
               <p className="mipedido-sub">Consulta los pedidos asignados a tu cédula, revisa sus productos y actualiza la novedad de cada entrega.</p>
             </div>
@@ -3359,6 +2550,7 @@ const handleCheckout = useCallback(async () => {
           </div>
         </section>
       )}
+
         </>
       )}
 
@@ -3372,7 +2564,7 @@ const handleCheckout = useCallback(async () => {
           {policyView === "envios" && (
             <>
               <h2>Política de Envío</h2>
-              <p>ElAmigodelPerro se compromete a enviar los productos de manera eficiente, segura y transparente. Antes de despachar cualquier pedido verificamos la orden, la disponibilidad del producto, la dirección de entrega y el correcto pago.</p>
+              <p>SOIN Pets se compromete a enviar los productos de manera eficiente, segura y transparente. Antes de despachar cualquier pedido verificamos la orden, la disponibilidad del producto, la dirección de entrega y el correcto pago.</p>
               <h3>Tiempos de entrega</h3>
               <ul>
                 <li><strong>La Estrella, Itagüí, Sabaneta, Envigado:</strong> 24 horas.</li>
@@ -3390,7 +2582,7 @@ const handleCheckout = useCallback(async () => {
               <h2>Política de Cambios, Devoluciones y Garantías</h2>
               <p>Para solicitar un cambio o devolución el producto debe estar en las mismas condiciones en que fue recibido, en su embalaje original, con mínimo el 90% de su contenido y presentando el recibo de compra original.</p>
               <h3>Procedimiento</h3>
-              <p>Contáctanos por WhatsApp al <strong>301 6538381</strong>. Verificamos la solicitud, emitimos un número de autorización y revisamos el producto al recibirlo.</p>
+              <p>Contáctanos por WhatsApp al <strong>312 7325195</strong>. Verificamos la solicitud, emitimos un número de autorización y revisamos el producto al recibirlo.</p>
               <h3>Tiempos de procesamiento</h3>
               <ul>
                 <li><strong>Devolución de dinero:</strong> 24 horas.</li>
@@ -3404,7 +2596,7 @@ const handleCheckout = useCallback(async () => {
           {policyView === "datos" && (
             <>
               <h2>Política de Protección de Datos Personales</h2>
-              <p>ElAmigodelPerro asume toda la responsabilidad del tratamiento de los datos personales de clientes, proveedores, empleados y terceros. Los datos recibidos se usan únicamente con fines comerciales, promocionales e informativos.</p>
+              <p>SOIN Pets asume toda la responsabilidad del tratamiento de los datos personales de clientes, proveedores, empleados y terceros. Los datos recibidos se usan únicamente con fines comerciales, promocionales e informativos.</p>
               <h3>Finalidad del tratamiento</h3>
               <ul>
                 <li>Recibir, preparar y enviar pedidos.</li>
@@ -3413,7 +2605,7 @@ const handleCheckout = useCallback(async () => {
                 <li>Cumplir obligaciones legales y contractuales.</li>
               </ul>
               <h3>Derechos de los titulares</h3>
-              <p>Puedes conocer, actualizar, rectificar o solicitar la cancelación de tus datos escribiéndonos por WhatsApp o al correo elamigodelperro01@gmail.com. La cancelación se hace efectiva dentro de 3 días hábiles.</p>
+              <p>Puedes conocer, actualizar, rectificar o solicitar la cancelación de tus datos escribiéndonos por WhatsApp o al correo soinpets@gmail.com. La cancelación se hace efectiva dentro de 3 días hábiles.</p>
             </>
           )}
         </div>
@@ -3423,22 +2615,22 @@ const handleCheckout = useCallback(async () => {
       <footer className="footer">
         <div className="footer-social">
           <a className="footer-social-btn"
-            href="https://www.facebook.com/el.amigo.del.perro"
-            target="_blank" rel="noreferrer" aria-label="Facebook de ElAmigodelPerro">
+            href="https://www.facebook.com/profile.php?id=61572112329789"
+            target="_blank" rel="noreferrer" aria-label="Facebook de SOIN Pets">
             <Facebook size={16} />
           </a>
           <a className="footer-social-btn"
-            href="https://www.instagram.com/el_amigo_del_perro/"
-            target="_blank" rel="noreferrer" aria-label="Instagram de ElAmigodelPerro">
+            href="https://www.instagram.com/soin.pets/"
+            target="_blank" rel="noreferrer" aria-label="Instagram de SOIN Pets">
             <Instagram size={16} />
           </a>
           <a className="footer-social-btn"
-            href="https://wa.me/573127339693"
-            target="_blank" rel="noreferrer" aria-label="WhatsApp de ElAmigodelPerro">
+            href="https://wa.me/573125071461"
+            target="_blank" rel="noreferrer" aria-label="WhatsApp de SOIN Pets">
             <MessageCircle size={16} />
           </a>
         </div>
-        <p className="footer-signature">© 2025 El Amigo del Perro · Hecho en Colombia - Variante Palmas (Vereda el Cerro - Santa Elena (Antioquia)) </p>
+        <p className="footer-signature">© 2025 SOIN Pets · Hecho en Colombia</p>
       </footer>
 
       {/* CART DRAWER */}
@@ -3458,11 +2650,11 @@ const handleCheckout = useCallback(async () => {
               {orderCompleted ? (
                 <div className="order-success" role="status" aria-live="polite">
                   <div className="order-success-icon">
-                    <Shield size={36} color={C.redMid} aria-hidden="true" />
+                    <Shield size={36} color={C.greenMid} aria-hidden="true" />
                   </div>
                   <h3>¡Pedido registrado! 🐾</h3>
                   <p>
-                    Tu solicitud fue recibida correctamente. Un agente de ElAmigodelPerro se comunicará contigo
+                    Tu solicitud fue recibida correctamente. Un agente de SOIN se comunicará contigo
                     muy pronto para ultimar los detalles del envío y el pago.
                   </p>
                   <button
@@ -3480,7 +2672,7 @@ const handleCheckout = useCallback(async () => {
                 </div>
               ) : cart.length === 0 ? (
                 <div className="empty-state" role="status">
-                  <ShoppingCart size={52} color={C.redPale} aria-hidden="true" />
+                  <ShoppingCart size={52} color={C.greenPale} aria-hidden="true" />
                   <p className="empty-txt">El carrito está vacío</p>
                 </div>
               ) : (
@@ -3525,7 +2717,7 @@ const handleCheckout = useCallback(async () => {
 
                   <div className="ship-section">
                     <p className="ship-label">
-                      <Truck size={16} color={C.redMid} aria-hidden="true" /> Zona de envío
+                      <Truck size={16} color={C.greenMid} aria-hidden="true" /> Zona de envío
                     </p>
                     {Object.entries(SHIPPING).map(([zone, cost]) => (
                       <button key={zone}
@@ -3662,12 +2854,12 @@ const handleCheckout = useCallback(async () => {
                         <p className="amigo-name">El Amigo del Perro</p>
                         <p className="amigo-desc">
                           {recurringOrder
-                            ? "¡Tu 10% de descuento en estadías cortas ya está activo!"
-                            : "Activa el pedido programado y obtén 10% de descuento en la guardería."}
+                            ? "¡Tu 15% de descuento en estadías cortas ya está activo!"
+                            : "Activa el pedido programado y obtén 15% de descuento en la guardería."}
                         </p>
                       </div>
                       <div className="amigo-dcto-bubble">
-                        <span className="amigo-dcto-num">10%</span>
+                        <span className="amigo-dcto-num">15%</span>
                         <span className="amigo-dcto-off">dcto.</span>
                       </div>
                     </div>
@@ -3724,192 +2916,14 @@ const handleCheckout = useCallback(async () => {
 
 
       {/* WhatsApp flotante */}
-      <a className="wa-btn tap" href="https://wa.me/573127339693"
-        target="_blank" rel="noreferrer" aria-label="Contactar a ElAmigodelPerro por WhatsApp">
+      <a className="wa-btn tap" href="https://wa.me/573125071461"
+        target="_blank" rel="noreferrer" aria-label="Contactar a SOIN por WhatsApp">
         <MessageCircle size={28} aria-hidden="true" />
       </a>
 
       {/* Toasts */}
       <div className="toast-wrap" role="status" aria-live="polite" aria-atomic="false">
         {toasts.map(t => <div key={t.id} className="toast">{t.msg}</div>)}
-      </div>
-    </div>
-  );
-}
-
-/* ════════════════════════════════════════════════════════
-   FEATURED SCROLL — carrusel con 3 círculos indicadores
-   Los dots muestran cuántas "páginas" hay (máx visible = 3)
-   y se activan con IntersectionObserver conforme el usuario
-   hace scroll, sin necesidad de estado manual.
-════════════════════════════════════════════════════════ */
-function FeaturedScroll({ products, onAdd }) {
-  const scrollRef  = useRef(null);
-  const [activeDot, setActiveDot] = useState(0);
-
-  // Número de dots: mínimo 1, máximo 3, o igual al número de productos si < 3
-  const dotCount = Math.min(3, products.length);
-
-  useEffect(() => {
-    const container = scrollRef.current;
-    if (!container || products.length <= 1) return;
-
-    // Observamos cada card directamente
-    const cards = Array.from(container.querySelectorAll(".pcard"));
-    if (!cards.length) return;
-
-    const cardWidth = cards[0].offsetWidth + 16; // 16 = gap
-    const containerWidth = container.offsetWidth;
-
-    const handleScroll = () => {
-      const scrollLeft = container.scrollLeft;
-      const maxScroll  = container.scrollWidth - containerWidth;
-      // Progreso 0-1
-      const progress = maxScroll > 0 ? scrollLeft / maxScroll : 0;
-      // Mapear a índice de dot (0 a dotCount-1)
-      setActiveDot(Math.round(progress * (dotCount - 1)));
-    };
-
-    container.addEventListener("scroll", handleScroll, { passive: true });
-    return () => container.removeEventListener("scroll", handleScroll);
-  }, [products.length, dotCount]);
-
-  const scrollTo = (dotIndex) => {
-    const container = scrollRef.current;
-    if (!container) return;
-    const maxScroll = container.scrollWidth - container.offsetWidth;
-    const targetScroll = dotCount > 1
-      ? (dotIndex / (dotCount - 1)) * maxScroll
-      : 0;
-    container.scrollTo({ left: targetScroll, behavior: "smooth" });
-  };
-
-  return (
-    <div className="featured-scroll-wrap">
-      <div className="featured-scroll" ref={scrollRef} role="list" aria-label="Productos destacados">
-        {products.map((p, i) => (
-          <ProductCard key={p.id} p={p} onAdd={onAdd} delay={i * 60} />
-        ))}
-      </div>
-      {dotCount > 1 && (
-        <div className="featured-dots" aria-label="Indicador de posición" role="tablist">
-          {Array.from({ length: dotCount }).map((_, i) => (
-            <button
-              key={i}
-              className={`featured-dot-btn${activeDot === i ? " active" : ""}`}
-              onClick={() => scrollTo(i)}
-              aria-label={`Ir a la sección ${i + 1}`}
-              role="tab"
-              aria-selected={activeDot === i}
-            />
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-/* ════════════════════════════════════════════════════════
-   ADIESTRAMIENTO DETAIL MODAL
-   Se abre al hacer click en "Ver plan detallado" de la tarjeta
-   de Adiestramiento. Muestra 3 etiquetas (Cachorros, Básico,
-   Avanzado) navegables en scroll horizontal; cada una con su
-   edad, duración, actividades, logros, precio y la observación
-   sobre modificación de comportamiento.
-════════════════════════════════════════════════════════ */
-function AdiestramientoDetailModal({ onClose }) {
-  const [activeId, setActiveId] = useState(ADIESTRAMIENTO_PLANES[0].id);
-  const plan = ADIESTRAMIENTO_PLANES.find((item) => item.id === activeId) || ADIESTRAMIENTO_PLANES[0];
-
-  useBodyScrollLock(true);
-
-  useEffect(() => {
-    const onKeyDown = (event) => { if (event.key === "Escape") onClose(); };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onClose]);
-
-  return (
-    <div
-      className="pdmodal-overlay"
-      onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="adiestramiento-modal-h"
-    >
-      <div className="pdmodal adiestra-modal">
-        <button className="pdmodal-close tap" onClick={onClose} aria-label="Cerrar">
-          <X size={18} aria-hidden="true" />
-        </button>
-
-        <div className="adiestra-modal-head">
-          <div className="servicio-icon-wrap" aria-hidden="true"><GraduationCap size={22} color="#fff" /></div>
-          <h2 className="adiestra-modal-title" id="adiestramiento-modal-h">Planes de Adiestramiento</h2>
-        </div>
-
-        {/* Selector desplegable — un plan de adiestramiento a la vez */}
-        <label className="adiestra-select-wrap">
-          <span className="filter-label">Tipo de adiestramiento</span>
-          <div className="adiestra-select-field">
-            <select
-              className="adiestra-select"
-              value={activeId}
-              onChange={(event) => setActiveId(event.target.value)}
-              aria-label="Selecciona el tipo de adiestramiento"
-            >
-              {ADIESTRAMIENTO_PLANES.map((item) => (
-                <option key={item.id} value={item.id}>{item.tag}</option>
-              ))}
-            </select>
-            <ChevronDown size={18} className="adiestra-select-chevron" aria-hidden="true" />
-          </div>
-        </label>
-
-        <div className="pdmodal-body adiestra-modal-body">
-          <h3 className="adiestra-plan-title">{plan.titulo}</h3>
-
-          <div className="adiestra-meta-row">
-            <div className="adiestra-meta">
-              <span className="servicio-col-label">Edad</span>
-              <p>{plan.edad}</p>
-            </div>
-            <div className="adiestra-meta">
-              <span className="servicio-col-label">Duración</span>
-              <p>{plan.duracion}</p>
-            </div>
-          </div>
-
-          <div className="adiestra-col">
-            <p className="servicio-col-label">Actividades a realizar</p>
-            <ul className="servicio-list">
-              {plan.actividades.map((linea, i) => <li key={i}>{linea}</li>)}
-            </ul>
-          </div>
-
-          <div className="adiestra-col">
-            <p className="servicio-col-label">Logros</p>
-            <ul className="servicio-list">
-              {plan.logros.map((linea, i) => <li key={i}>{linea}</li>)}
-            </ul>
-          </div>
-
-          <div className="adiestra-precio-box">
-            <span className="servicio-col-label">Precio — {plan.tag}</span>
-            <p className="adiestra-precio-valor">{plan.precio}</p>
-          </div>
-
-          <p className="servicio-nota adiestra-nota">{ADIESTRAMIENTO_NOTA}</p>
-
-          <a
-            className="servicio-reservar-btn tap"
-            href={waLink(`Hola, quiero más información sobre el plan de Adiestramiento ${plan.tag} para mi mascota 🐾`)}
-            target="_blank"
-            rel="noreferrer"
-          >
-            <MessageCircle size={15} aria-hidden="true" />
-            Reservar {plan.tag} por WhatsApp
-          </a>
-        </div>
       </div>
     </div>
   );
@@ -3964,8 +2978,12 @@ function ProductDetailModal({ p, onAdd, onClose }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  /* Bloquear scroll del body mientras el modal está abierto (seguro en iOS) */
-  useBodyScrollLock(true);
+  /* Bloquear scroll del body mientras el modal está abierto */
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = prev; };
+  }, []);
 
   const handleAdd = () => {
     const productImage = imageList[0];
